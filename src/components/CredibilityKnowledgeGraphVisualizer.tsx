@@ -12,6 +12,9 @@ import {
   TrendingUp,
   TrendingDown,
 } from "lucide-react";
+import personaFounderImg from "../assets/images/persona_founder_1797262877361.jpg";
+import personaExecutiveImg from "../assets/images/persona_executive_1797262877817.jpg";
+import personaCreatorImg from "../assets/images/persona_creator_1797262877523.jpg";
 
 interface PersonaConfig {
   id: string;
@@ -41,7 +44,7 @@ const PERSONAS: PersonaConfig[] = [
     organizations: "Athena Ventures, Wright Systems",
     knownFor: "Enterprise software leadership, early-stage investing",
     books: "Building Durable Companies (2024)",
-    image: "/src/assets/images/persona_founder_1797262877361.jpg",
+    image: personaFounderImg,
     initials: "AW",
     snippet:
       "Alexander Wright is an American founder and venture investor recognized for building enterprise software companies and advising early-stage technology teams.",
@@ -57,7 +60,7 @@ const PERSONAS: PersonaConfig[] = [
     organizations: "Horizon Capital Partners, Meridian Group",
     knownFor: "Cross-border market strategy and institutional governance",
     books: "Modern Capital Markets (2023)",
-    image: "/src/assets/images/persona_executive_1797262877817.jpg",
+    image: personaExecutiveImg,
     initials: "ER",
     snippet:
       "Dr. Elena Rostova is an economist and board advisor who counsels international investment firms and private companies on growth strategy.",
@@ -73,7 +76,7 @@ const PERSONAS: PersonaConfig[] = [
     organizations: "Vance Studio",
     knownFor: "Independent documentary series and keynote speaking",
     books: "Stories That Last (2023)",
-    image: "/src/assets/images/persona_creator_1797262877523.jpg",
+    image: personaCreatorImg,
     initials: "KV",
     snippet:
       "Kaelen Vance is an independent producer, author, and speaker whose work has been featured across leading business and culture publications.",
