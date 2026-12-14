@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
+import { ArrowRight } from "lucide-react";
 
 interface RocketWelcomeScreenProps {
   onComplete: () => void;
@@ -11,12 +12,13 @@ interface Star {
   y: number;
   size: number;
   baseAlpha: number;
-  alpha: number;
+  twinklePhase: number;
   twinkleSpeed: number;
-  layer: number; // 1 (far, slow), 2 (mid), 3 (close, fast)
+  depth: number; // 1 = far, 2 = mid, 3 = near
+  tint: string;
 }
 
-interface SmokeParticle {
+interface PlumeParticle {
   x: number;
   y: number;
   vx: number;
@@ -24,569 +26,855 @@ interface SmokeParticle {
   size: number;
   maxSize: number;
   alpha: number;
-  color: string;
   life: number;
   maxLife: number;
+  warm: boolean;
 }
 
-interface SparkParticle {
+interface EmberParticle {
   x: number;
   y: number;
   vx: number;
   vy: number;
   size: number;
-  alpha: number;
-  color: string;
   life: number;
+  maxLife: number;
+  color: string;
+}
+
+interface ContrailPoint {
+  x: number;
+  y: number;
+  age: number;
 }
 
 export default function RocketWelcomeScreen({
   onComplete,
-  durationSeconds = 5.0,
+  durationSeconds = 4.0,
 }: RocketWelcomeScreenProps) {
-  const [fadingOut, setFadingOut] = useState(false);
-  const [textVisible, setTextVisible] = useState(false);
-  
+  const [stage, setStage] = useState<"entering" | "active" | "exiting">("entering");
+  const reducedMotionRef = useRef<boolean>(
+    typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  );
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const progressTextRef = useRef<HTMLSpanElement | null>(null);
   const animFrameIdRef = useRef<number | null>(null);
-  const startTimeRef = useRef<number>(0);
+  const finishedRef = useRef(false);
+  const pointerRef = useRef({ targetX: 0, targetY: 0, currentX: 0, currentY: 0 });
+  const exitTimerRef = useRef<number | null>(null);
 
-  const handleFinish = () => {
-    if (fadingOut) return;
-    setFadingOut(true);
-    // Smooth 1.2s cinematic dissolve before unmounting
-    setTimeout(() => {
+  const exitDurationMs = 700;
+  const flightDurationMs = Math.max(
+    1200,
+    Math.round(durationSeconds * 1000) - exitDurationMs
+  );
+
+  const triggerExit = useCallback(() => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    setStage("exiting");
+    exitTimerRef.current = window.setTimeout(() => {
       onComplete();
-    }, 1180);
-  };
+    }, exitDurationMs);
+  }, [onComplete]);
 
+  // Lock body scroll while welcome curtain is mounted & wire safety fallback timer
   useEffect(() => {
-    // Reveal skyrocket line 600ms into the ignition/liftoff sequence
-    const textTimer = setTimeout(() => {
-      setTextVisible(true);
-    }, 600);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
-    // Trigger smooth fade out at 3.8s so the 1.2s fade finishes right at 5.0s
-    const fadeTriggerMs = Math.max(2500, durationSeconds * 1000 - 1200);
-    const completeTimer = setTimeout(() => {
-      handleFinish();
-    }, fadeTriggerMs);
+    const activateTimer = window.setTimeout(() => {
+      setStage((prev) => (prev === "entering" ? "active" : prev));
+    }, 50);
+
+    // Safety fallback if requestAnimationFrame is throttled in a background tab
+    const safetyFinishTimer = window.setTimeout(() => {
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = "scaleX(1)";
+      }
+      if (progressTextRef.current) {
+        progressTextRef.current.textContent = "100%";
+      }
+      triggerExit();
+    }, flightDurationMs + 120);
+
+    const handlePointerMove = (e: PointerEvent) => {
+      const nx = (e.clientX / (window.innerWidth || 1) - 0.5) * 2;
+      const ny = (e.clientY / (window.innerHeight || 1) - 0.5) * 2;
+      pointerRef.current.targetX = nx;
+      pointerRef.current.targetY = ny;
+    };
+
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
 
     return () => {
-      clearTimeout(textTimer);
-      clearTimeout(completeTimer);
+      document.body.style.overflow = prevOverflow;
+      window.clearTimeout(activateTimer);
+      window.clearTimeout(safetyFinishTimer);
+      if (exitTimerRef.current !== null) {
+        window.clearTimeout(exitTimerRef.current);
+      }
+      window.removeEventListener("pointermove", handlePointerMove);
     };
-  }, [durationSeconds]);
+  }, [flightDurationMs, triggerExit]);
 
-  // Main Canvas 2D Physics & Parallax Loop
+  // HiDPI 60fps Orbital Launch Cinematography Canvas
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
 
-    let width = (canvas.width = window.innerWidth || document.documentElement.clientWidth || 1200);
-    let height = (canvas.height = window.innerHeight || document.documentElement.clientHeight || 800);
+    let width = window.innerWidth || 1280;
+    let height = window.innerHeight || 800;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth || document.documentElement.clientWidth || 1200;
-      height = canvas.height = window.innerHeight || document.documentElement.clientHeight || 800;
+    const resize = () => {
+      width = window.innerWidth || 1280;
+      height = window.innerHeight || 800;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    window.addEventListener("resize", handleResize);
+    resize();
+    window.addEventListener("resize", resize);
 
-    // Generate Multi-Layer Parallax Stars
-    const starCount = Math.floor(Math.min(width * 0.22, 260));
-    const stars: Star[] = [];
-    for (let i = 0; i < starCount; i++) {
-      const layer = Math.random() < 0.25 ? 3 : Math.random() < 0.55 ? 2 : 1;
-      stars.push({
+    // Refined multi-depth starfield (clean, restrained density)
+    const starCount = Math.min(115, Math.max(55, Math.floor((width * height) / 11500)));
+    const starTints = ["#ffffff", "#e2e8f0", "#bfdbfe", "#93c5fd"];
+    const stars: Star[] = Array.from({ length: starCount }, () => {
+      const r = Math.random();
+      const depth = r < 0.2 ? 3 : r < 0.55 ? 2 : 1;
+      return {
         x: Math.random() * width,
         y: Math.random() * height,
-        size: layer === 3 ? Math.random() * 2.2 + 1.2 : layer === 2 ? Math.random() * 1.5 + 0.8 : Math.random() * 0.9 + 0.4,
-        baseAlpha: Math.random() * 0.5 + 0.4,
-        alpha: Math.random() * 0.5 + 0.4,
-        twinkleSpeed: Math.random() * 0.04 + 0.015,
-        layer,
-      });
-    }
+        size: depth === 3 ? 1.55 : depth === 2 ? 1.05 : 0.65,
+        baseAlpha: depth === 3 ? 0.72 : depth === 2 ? 0.48 : 0.28,
+        twinklePhase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 0.0018 + Math.random() * 0.0025,
+        depth,
+        tint: starTints[Math.floor(Math.random() * starTints.length)],
+      };
+    });
 
-    const smokeParticles: SmokeParticle[] = [];
-    const sparkParticles: SparkParticle[] = [];
+    const plumes: PlumeParticle[] = [];
+    const embers: EmberParticle[] = [];
+    const contrail: ContrailPoint[] = [];
 
-    startTimeRef.current = performance.now();
+    const startTime = performance.now();
+    const flightDurationSec = flightDurationMs / 1000;
+    const isReducedMotion = reducedMotionRef.current;
+
+    const drawAerospaceCraft = (
+      x: number,
+      y: number,
+      scale: number,
+      thrustPower: number
+    ) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      // Subtle atmospheric rim halo around craft
+      const halo = ctx.createRadialGradient(0, 6, 4, 0, 6, 68);
+      halo.addColorStop(0, `rgba(59, 130, 246, ${0.22 + thrustPower * 0.16})`);
+      halo.addColorStop(0.55, `rgba(37, 99, 235, ${0.06 + thrustPower * 0.05})`);
+      halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, 6, 68, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Delta Fins (brushed gunmetal with razor cobalt edge highlight)
+      // Left stabilizer
+      ctx.beginPath();
+      ctx.moveTo(-7.5, 16);
+      ctx.lineTo(-22, 42);
+      ctx.lineTo(-9, 39);
+      ctx.closePath();
+      const leftFinGrad = ctx.createLinearGradient(-22, 16, -8, 42);
+      leftFinGrad.addColorStop(0, "#1e293b");
+      leftFinGrad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = leftFinGrad;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(147, 197, 253, 0.45)";
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      // Right stabilizer
+      ctx.beginPath();
+      ctx.moveTo(7.5, 16);
+      ctx.lineTo(22, 42);
+      ctx.lineTo(9, 39);
+      ctx.closePath();
+      const rightFinGrad = ctx.createLinearGradient(8, 16, 22, 42);
+      rightFinGrad.addColorStop(0, "#334155");
+      rightFinGrad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = rightFinGrad;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(147, 197, 253, 0.3)";
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      // Sculpted Ogive Fuselage (brushed titanium metallic lighting)
+      ctx.beginPath();
+      ctx.moveTo(0, -56);
+      ctx.bezierCurveTo(7.5, -36, 9.5, -8, 8.5, 38);
+      ctx.lineTo(-8.5, 38);
+      ctx.bezierCurveTo(-9.5, -8, -7.5, -36, 0, -56);
+      ctx.closePath();
+
+      const bodyGrad = ctx.createLinearGradient(-10, 0, 10, 0);
+      bodyGrad.addColorStop(0, "#475569");
+      bodyGrad.addColorStop(0.28, "#e2e8f0");
+      bodyGrad.addColorStop(0.5, "#ffffff");
+      bodyGrad.addColorStop(0.75, "#94a3b8");
+      bodyGrad.addColorStop(1, "#1e293b");
+      ctx.fillStyle = bodyGrad;
+      ctx.fill();
+
+      // Subtle nosecone heat-shield tip
+      ctx.beginPath();
+      ctx.moveTo(0, -56);
+      ctx.bezierCurveTo(3.4, -47, 4.8, -39, 5.2, -36);
+      ctx.lineTo(-5.2, -36);
+      ctx.bezierCurveTo(-4.8, -39, -3.4, -47, 0, -56);
+      ctx.closePath();
+      ctx.fillStyle = "#0f172a";
+      ctx.fill();
+
+      // Crisp cobalt telemetry stripe & hairline panel seams
+      ctx.fillStyle = "#2563eb";
+      ctx.fillRect(-8.3, -12, 16.6, 2.2);
+
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.32)";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(-7.8, 12);
+      ctx.lineTo(7.8, 12);
+      ctx.moveTo(-8.3, 28);
+      ctx.lineTo(8.3, 28);
+      ctx.stroke();
+
+      // Sleek vertical specular highlight
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-1.2, -35);
+      ctx.lineTo(-1.8, 35);
+      ctx.stroke();
+
+      // Engine bell nozzle
+      ctx.beginPath();
+      ctx.moveTo(-5.8, 38);
+      ctx.lineTo(-7.6, 44.5);
+      ctx.lineTo(7.6, 44.5);
+      ctx.lineTo(5.8, 38);
+      ctx.closePath();
+      const bellGrad = ctx.createLinearGradient(-7.6, 38, 7.6, 38);
+      bellGrad.addColorStop(0, "#1e293b");
+      bellGrad.addColorStop(0.45, "#64748b");
+      bellGrad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = bellGrad;
+      ctx.fill();
+
+      ctx.restore();
+    };
+
+    const drawMachPlume = (
+      x: number,
+      nozzleY: number,
+      scale: number,
+      thrustPower: number,
+      now: number
+    ) => {
+      if (thrustPower <= 0.02) return;
+      ctx.save();
+      ctx.translate(x, nozzleY);
+      ctx.scale(scale, scale);
+
+      const flicker = 0.92 + Math.sin(now * 0.055) * 0.05 + Math.random() * 0.08;
+      const plumeLen = (48 + thrustPower * 88) * flicker;
+      const plumeW = (10 + thrustPower * 7) * (0.95 + Math.random() * 0.08);
+
+      // Soft wide illumination bloom under engine
+      const bloom = ctx.createRadialGradient(0, 14, 2, 0, 26, plumeLen * 1.1);
+      bloom.addColorStop(0, `rgba(219, 234, 254, ${0.42 * thrustPower})`);
+      bloom.addColorStop(0.28, `rgba(59, 130, 246, ${0.28 * thrustPower})`);
+      bloom.addColorStop(0.6, `rgba(245, 158, 11, ${0.1 * thrustPower})`);
+      bloom.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = bloom;
+      ctx.beginPath();
+      ctx.arc(0, 22, plumeLen * 1.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Outer luminous exhaust cone
+      ctx.beginPath();
+      ctx.moveTo(-plumeW * 0.55, 0);
+      ctx.quadraticCurveTo(-plumeW * 0.85, plumeLen * 0.35, 0, plumeLen);
+      ctx.quadraticCurveTo(plumeW * 0.85, plumeLen * 0.35, plumeW * 0.55, 0);
+      ctx.closePath();
+
+      const outerGrad = ctx.createLinearGradient(0, 0, 0, plumeLen);
+      outerGrad.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+      outerGrad.addColorStop(0.18, "rgba(147, 197, 253, 0.88)");
+      outerGrad.addColorStop(0.5, "rgba(59, 130, 246, 0.55)");
+      outerGrad.addColorStop(0.78, "rgba(251, 191, 36, 0.28)");
+      outerGrad.addColorStop(1, "rgba(37, 99, 235, 0)");
+      ctx.fillStyle = outerGrad;
+      ctx.fill();
+
+      // Inner white-hot core
+      ctx.beginPath();
+      ctx.moveTo(-plumeW * 0.26, 0);
+      ctx.quadraticCurveTo(-plumeW * 0.3, plumeLen * 0.25, 0, plumeLen * 0.55);
+      ctx.quadraticCurveTo(plumeW * 0.3, plumeLen * 0.25, plumeW * 0.26, 0);
+      ctx.closePath();
+      const coreGrad = ctx.createLinearGradient(0, 0, 0, plumeLen * 0.55);
+      coreGrad.addColorStop(0, "#ffffff");
+      coreGrad.addColorStop(0.65, "rgba(219, 234, 254, 0.85)");
+      coreGrad.addColorStop(1, "rgba(147, 197, 253, 0)");
+      ctx.fillStyle = coreGrad;
+      ctx.fill();
+
+      // 3 crisp Mach shock diamonds inside the exhaust jet
+      for (let d = 0; d < 3; d++) {
+        const dy = 11 + d * (12 + thrustPower * 6);
+        if (dy > plumeLen * 0.65) break;
+        const dw = (3.4 - d * 0.75) * (0.9 + thrustPower * 0.2);
+        const dh = 5.5 - d * 1.1;
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.72 - d * 0.18})`;
+        ctx.beginPath();
+        ctx.moveTo(0, dy - dh);
+        ctx.lineTo(dw, dy);
+        ctx.lineTo(0, dy + dh);
+        ctx.lineTo(-dw, dy);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.restore();
+    };
 
     const render = (now: number) => {
-      const elapsed = (now - startTimeRef.current) / 1000;
-      const progress = Math.min(elapsed / durationSeconds, 1.0);
+      const elapsedSec = (now - startTime) / 1000;
+      const progress = Math.min(elapsedSec / flightDurationSec, 1);
 
-      ctx.clearRect(0, 0, width, height);
-
-      // Rocket initial position on the ground/launchpad
-      const groundBaseY = Math.min(height * 0.58, height - 230);
-      const initialRocketY = groundBaseY - 50;
-
-      let rocketY = initialRocketY;
-      let shakeX = 0;
-      let shakeY = 0;
-      let rocketSpeed = 0;
-
-      if (progress < 0.15) {
-        // Ignition stage: Ground rumble & thruster vibration
-        const intensity = (progress / 0.15) * 4.0;
-        shakeX = (Math.random() - 0.5) * intensity;
-        shakeY = (Math.random() - 0.5) * intensity;
-        rocketY = initialRocketY;
-      } else {
-        // Liftoff: Smooth accelerating vertical flight straight up
-        const normTime = (progress - 0.15) / 0.85;
-        const easeVal = Math.pow(normTime, 2.35);
-        const totalTravel = initialRocketY + 400;
-        rocketY = initialRocketY - easeVal * totalTravel;
-        rocketSpeed = easeVal * 44;
-        shakeX = (Math.random() - 0.5) * Math.max(0, 3.0 - normTime * 3.5);
-        shakeY = (Math.random() - 0.5) * Math.max(0, 3.0 - normTime * 3.5);
+      // Update progress slider & percentage counter in exact lockstep (00% -> 100%)
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
+      if (progressTextRef.current) {
+        const pct = Math.min(100, Math.round(progress * 100));
+        progressTextRef.current.textContent = `${String(pct).padStart(2, "0")}%`;
       }
 
-      const rocketX = width / 2 + shakeX;
-      const currentRocketY = rocketY + shakeY;
-
-      // 1. SKY GRADIENT: Atmosphere into deep starry space
-      const spaceProgress = Math.min(Math.max((progress - 0.22) / 0.68, 0), 1);
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
-      if (spaceProgress < 0.55) {
-        const factor = spaceProgress * 1.8;
-        skyGrad.addColorStop(0, "#040716");
-        skyGrad.addColorStop(0.45, "#09122c");
-        skyGrad.addColorStop(0.8, `rgba(16, 31, 68, ${1 - factor * 0.4})`);
-        skyGrad.addColorStop(1, `rgba(28, 50, 102, ${1 - factor * 0.6})`);
-      } else {
-        skyGrad.addColorStop(0, "#010206");
-        skyGrad.addColorStop(0.4, "#040612");
-        skyGrad.addColorStop(0.8, "#080c1e");
-        skyGrad.addColorStop(1, "#020309");
+      if (progress >= 1 && !finishedRef.current) {
+        triggerExit();
       }
-      ctx.fillStyle = skyGrad;
+
+      // Smooth pointer parallax lerp
+      pointerRef.current.currentX +=
+        (pointerRef.current.targetX - pointerRef.current.currentX) * 0.06;
+      pointerRef.current.currentY +=
+        (pointerRef.current.targetY - pointerRef.current.currentY) * 0.06;
+      const px = isReducedMotion ? 0 : pointerRef.current.currentX * 14;
+      const py = isReducedMotion ? 0 : pointerRef.current.currentY * 10;
+
+      // Flight kinematics (Golden-Ratio upper stage above editorial headline)
+      const isCompact = width < 640;
+      const craftScale = isCompact ? 0.86 : 1.05;
+      const startCraftY = height * (isCompact ? 0.34 : 0.38);
+
+      let craftY = startCraftY;
+      let speed = 0;
+      let thrustPower = 0;
+      let vibrationX = 0;
+      let vibrationY = 0;
+
+      if (isReducedMotion) {
+        craftY = startCraftY - Math.pow(progress, 1.8) * (startCraftY + 180);
+        thrustPower = 0.75 * (1 - Math.max(0, (progress - 0.85) / 0.15));
+      } else if (progress < 0.16) {
+        // Ignition build-up
+        const p = progress / 0.16;
+        thrustPower = 0.25 + p * 0.65;
+        const vib = p * 1.5;
+        vibrationX = (Math.random() - 0.5) * vib;
+        vibrationY = (Math.random() - 0.5) * vib;
+      } else {
+        // Smooth accelerating climb to orbit
+        const climb = (progress - 0.16) / 0.84;
+        const easedClimb = Math.pow(climb, 2.55);
+        const totalDistance = startCraftY + 280;
+        craftY = startCraftY - easedClimb * totalDistance;
+        speed = Math.pow(climb, 1.8) * 34;
+        thrustPower = Math.min(1, 0.9 + climb * 0.2) * (1 - Math.max(0, (progress - 0.88) / 0.12));
+        const residualVib = Math.max(0, 1.3 - climb * 2.2);
+        vibrationX = (Math.random() - 0.5) * residualVib;
+        vibrationY = (Math.random() - 0.5) * residualVib;
+      }
+
+      const craftX = width * 0.5 + vibrationX + px * 0.25;
+      const drawCraftY = craftY + vibrationY;
+      const ascentShift = Math.max(0, startCraftY - craftY);
+      const spaceDepth = Math.min(1, progress * 1.15);
+
+      // 1. DEEP OBSIDIAN-STRATOSPHERE BACKDROP
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+      bgGrad.addColorStop(0, "#040508");
+      bgGrad.addColorStop(0.55, spaceDepth > 0.6 ? "#06080f" : "#070b15");
+      bgGrad.addColorStop(1, spaceDepth > 0.7 ? "#080b14" : "#0c1428");
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Cosmic Nebula Ambient Glow
-      const nebulaAlpha = Math.min(spaceProgress * 0.85, 0.5);
-      if (nebulaAlpha > 0.02) {
-        const radGlow = ctx.createRadialGradient(
-          width * 0.5,
-          height * 0.3,
-          30,
-          width * 0.5,
-          height * 0.35,
-          width * 0.75
-        );
-        radGlow.addColorStop(0, `rgba(59, 130, 246, ${nebulaAlpha * 0.45})`);
-        radGlow.addColorStop(0.4, `rgba(99, 102, 241, ${nebulaAlpha * 0.3})`);
-        radGlow.addColorStop(0.7, `rgba(168, 85, 247, ${nebulaAlpha * 0.18})`);
-        radGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = radGlow;
-        ctx.fillRect(0, 0, width, height);
-      }
+      // Subtle zenith radial depth glow (single electric cobalt hue, ultra-restrained)
+      const zenithGlow = ctx.createRadialGradient(
+        width * 0.5 + px * 0.4,
+        height * 0.34 + py * 0.4,
+        10,
+        width * 0.5,
+        height * 0.34,
+        Math.max(width, height) * 0.62
+      );
+      zenithGlow.addColorStop(0, `rgba(37, 99, 235, ${0.11 * (1 - spaceDepth * 0.35)})`);
+      zenithGlow.addColorStop(0.5, `rgba(29, 78, 216, ${0.04 * (1 - spaceDepth * 0.4)})`);
+      zenithGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = zenithGlow;
+      ctx.fillRect(0, 0, width, height);
 
-      // 2. PARALLAX STARFIELD EFFECT
+      // 2. DEPTH STARFIELD WITH VELOCITY STREAKS
       ctx.save();
       for (let i = 0; i < stars.length; i++) {
-        const star = stars[i];
-        star.alpha = star.baseAlpha + Math.sin(now * star.twinkleSpeed) * 0.3;
-        star.alpha = Math.max(0.15, Math.min(1, star.alpha));
-
-        const starSpeed = (star.layer === 3 ? 2.6 : star.layer === 2 ? 1.4 : 0.7) * (1 + rocketSpeed * 1.3);
-        star.y += starSpeed;
-        if (star.y > height) {
-          star.y = 0;
-          star.x = Math.random() * width;
+        const s = stars[i];
+        const starSpeed = (s.depth === 3 ? 1.1 : s.depth === 2 ? 0.55 : 0.22) * (0.25 + speed * 0.85);
+        if (!isReducedMotion) {
+          s.y += starSpeed;
+          if (s.y > height + 30) {
+            s.y = -20;
+            s.x = Math.random() * width;
+          }
         }
+        const sx = s.x + px * (s.depth * 0.22);
+        const sy = s.y + py * (s.depth * 0.22);
+        const twinkle =
+          s.baseAlpha + Math.sin(now * s.twinkleSpeed + s.twinklePhase) * 0.18;
+        ctx.globalAlpha = Math.max(0.08, Math.min(0.92, twinkle));
 
-        ctx.fillStyle = star.layer === 3 ? "#93c5fd" : star.layer === 2 ? "#e0e7ff" : "#ffffff";
-        ctx.globalAlpha = star.alpha;
-        
-        if (rocketSpeed > 4 && star.layer >= 2) {
-          const streakLen = Math.min(rocketSpeed * 1.8, 34);
+        if (!isReducedMotion && speed > 4.5 && s.depth >= 2) {
+          const streakLen = Math.min(speed * (s.depth === 3 ? 1.55 : 0.9), 42);
+          const streakGrad = ctx.createLinearGradient(sx, sy - streakLen, sx, sy);
+          streakGrad.addColorStop(0, "rgba(147, 197, 253, 0)");
+          streakGrad.addColorStop(1, s.tint);
+          ctx.strokeStyle = streakGrad;
+          ctx.lineWidth = s.size * 0.85;
           ctx.beginPath();
-          ctx.moveTo(star.x, star.y);
-          ctx.lineTo(star.x, star.y + streakLen);
-          ctx.lineWidth = star.size * 0.95;
-          ctx.strokeStyle = star.layer === 3 ? "rgba(147, 197, 253, 0.75)" : "rgba(255, 255, 255, 0.65)";
+          ctx.moveTo(sx, sy - streakLen);
+          ctx.lineTo(sx, sy);
           ctx.stroke();
         } else {
+          ctx.fillStyle = s.tint;
           ctx.beginPath();
-          ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+          ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
           ctx.fill();
         }
       }
       ctx.restore();
 
-      // 3. GROUND & LAUNCHPAD (Sinks as rocket takes off)
-      const groundShift = Math.max(0, (initialRocketY - currentRocketY) * 0.55);
-      const currentGroundY = groundBaseY + groundShift;
+      // 3. ARCHITECTURAL ORBITAL RINGS (razor-thin precision geometry)
+      ctx.save();
+      const ringCenterX = width * 0.5 + px * 0.18;
+      const ringCenterY = startCraftY + ascentShift * 0.16 + py * 0.18;
+      const baseRadius = Math.min(width, height) * (isCompact ? 0.34 : 0.29);
+      const ringExpand = 1 + progress * 0.28;
+      const ringFade = Math.max(0, 1 - progress * 0.72);
 
-      if (currentGroundY < height + 240) {
+      ctx.strokeStyle = `rgba(148, 163, 184, ${0.1 * ringFade})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(ringCenterX, ringCenterY, baseRadius * ringExpand, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(59, 130, 246, ${0.14 * ringFade})`;
+      ctx.setLineDash([3, 7]);
+      ctx.beginPath();
+      ctx.arc(ringCenterX, ringCenterY, baseRadius * 1.38 * ringExpand, -Math.PI * 0.85, -Math.PI * 0.15);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Subtle vertical launch axis hairline
+      const axisGrad = ctx.createLinearGradient(ringCenterX, 0, ringCenterX, height * 0.75);
+      axisGrad.addColorStop(0, "rgba(59, 130, 246, 0)");
+      axisGrad.addColorStop(0.45, `rgba(147, 197, 253, ${0.12 * ringFade})`);
+      axisGrad.addColorStop(1, "rgba(59, 130, 246, 0)");
+      ctx.strokeStyle = axisGrad;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(ringCenterX, 0);
+      ctx.lineTo(ringCenterX, height * 0.75);
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. PLANETARY HORIZON LIMB (Orbital twilight arc across lower viewport)
+      const horizonRadius = Math.max(width * 1.55, 1350);
+      const horizonPeakY = height * (isCompact ? 0.55 : 0.58) + ascentShift * 0.42 + py * 0.35;
+      const planetCenterX = width * 0.5 + px * 0.3;
+      const planetCenterY = horizonPeakY + horizonRadius;
+
+      if (horizonPeakY < height + 180) {
         ctx.save();
-        ctx.fillStyle = "#080a14";
-        ctx.fillRect(0, currentGroundY, width, height - currentGroundY + 120);
 
-        ctx.strokeStyle = "rgba(59, 130, 246, 0.35)";
-        ctx.lineWidth = 2;
+        // Atmospheric blue-white twilight aura hugging the upper curvature
+        const limbAura = ctx.createRadialGradient(
+          planetCenterX,
+          planetCenterY,
+          horizonRadius - 12,
+          planetCenterX,
+          planetCenterY,
+          horizonRadius + (isCompact ? 80 : 120)
+        );
+        limbAura.addColorStop(0, "rgba(9, 12, 22, 1)");
+        limbAura.addColorStop(0.11, "rgba(219, 234, 254, 0.58)");
+        limbAura.addColorStop(0.22, "rgba(59, 130, 246, 0.38)");
+        limbAura.addColorStop(0.55, "rgba(37, 99, 235, 0.1)");
+        limbAura.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+        ctx.fillStyle = limbAura;
         ctx.beginPath();
-        ctx.moveTo(0, currentGroundY);
-        ctx.lineTo(width, currentGroundY);
-        ctx.stroke();
-
-        const padX = width / 2;
-        ctx.fillStyle = "#0f1322";
-        ctx.strokeStyle = "#1e2742";
-        ctx.lineWidth = 2;
-
-        ctx.fillRect(padX - 90, currentGroundY - 16, 180, 18);
-        ctx.strokeRect(padX - 90, currentGroundY - 16, 180, 18);
-
-        ctx.fillRect(padX - 78, currentGroundY - 150, 20, 134);
-        ctx.strokeRect(padX - 78, currentGroundY - 150, 20, 134);
-        ctx.beginPath();
-        for (let y = currentGroundY - 140; y < currentGroundY - 20; y += 22) {
-          ctx.moveTo(padX - 78, y);
-          ctx.lineTo(padX - 58, y + 16);
-          ctx.moveTo(padX - 58, y);
-          ctx.lineTo(padX - 78, y + 16);
-        }
-        ctx.strokeStyle = "#1b233a";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        ctx.fillStyle = "#0f1322";
-        ctx.fillRect(padX + 58, currentGroundY - 110, 18, 94);
-        ctx.strokeRect(padX + 58, currentGroundY - 110, 18, 94);
-
-        const beaconAlpha = Math.sin(now * 0.009) > 0 ? 0.95 : 0.2;
-        ctx.fillStyle = `rgba(244, 63, 94, ${beaconAlpha})`;
-        ctx.beginPath();
-        ctx.arc(padX - 68, currentGroundY - 154, 4.5, 0, Math.PI * 2);
+        ctx.arc(planetCenterX, planetCenterY, horizonRadius + 120, Math.PI * 1.15, Math.PI * 1.85);
         ctx.fill();
+
+        // Dark planetary body silhouette masking stars below the horizon
+        const planetGrad = ctx.createLinearGradient(0, horizonPeakY, 0, height);
+        planetGrad.addColorStop(0, "#090d18");
+        planetGrad.addColorStop(0.28, "#05060b");
+        planetGrad.addColorStop(1, "#030407");
+        ctx.fillStyle = planetGrad;
+        ctx.beginPath();
+        ctx.arc(planetCenterX, planetCenterY, horizonRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp 1.5px horizon rim highlight right below the launch axis
+        const rimGlow = ctx.createLinearGradient(
+          width * 0.15,
+          horizonPeakY,
+          width * 0.85,
+          horizonPeakY
+        );
+        rimGlow.addColorStop(0, "rgba(59, 130, 246, 0)");
+        rimGlow.addColorStop(0.32, "rgba(96, 165, 250, 0.45)");
+        rimGlow.addColorStop(0.5, "rgba(255, 255, 255, 0.92)");
+        rimGlow.addColorStop(0.68, "rgba(96, 165, 250, 0.45)");
+        rimGlow.addColorStop(1, "rgba(59, 130, 246, 0)");
+
+        ctx.strokeStyle = rimGlow;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(planetCenterX, planetCenterY, horizonRadius, Math.PI * 1.32, Math.PI * 1.68);
+        ctx.stroke();
 
         ctx.restore();
       }
 
-      // 4. SMOKE BILLOWS BEHIND ROCKET
-      const nozzleY = currentRocketY + 54;
-      const isFiring = progress < 0.96;
+      // 5. SONIC SHOCKWAVE RING ON ACCELERATION
+      if (!isReducedMotion && progress > 0.2 && progress < 0.62) {
+        const ringT = (progress - 0.2) / 0.42;
+        const easeRing = 1 - Math.pow(1 - ringT, 3);
+        ctx.save();
+        ctx.strokeStyle = `rgba(191, 219, 254, ${(1 - ringT) * 0.42})`;
+        ctx.lineWidth = Math.max(0.6, (1 - ringT) * 2.2);
+        ctx.beginPath();
+        ctx.ellipse(
+          width * 0.5,
+          startCraftY + 26 + ascentShift * 0.35,
+          24 + easeRing * (isCompact ? 130 : 210),
+          7 + easeRing * (isCompact ? 34 : 52),
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.stroke();
+        ctx.restore();
+      }
 
-      if (isFiring) {
-        const smokePuffs = progress < 0.2 ? 7 : 5;
-        for (let i = 0; i < smokePuffs; i++) {
-          const angle = (Math.PI / 2) + (Math.random() - 0.5) * 1.0;
-          const speed = Math.random() * 4.5 + 2.5;
-          const isFire = Math.random() < 0.35 && progress < 0.45;
-          smokeParticles.push({
-            x: rocketX + (Math.random() - 0.5) * 18,
-            y: nozzleY + Math.random() * 10,
-            vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 2.5,
-            vy: Math.sin(angle) * speed + 2.5 + rocketSpeed * 0.4,
-            size: Math.random() * 14 + 10,
-            maxSize: Math.random() * 52 + 38,
-            alpha: 0.88,
-            color: isFire
-              ? Math.random() < 0.5 ? "rgba(251, 146, 60, " : "rgba(249, 115, 22, "
-              : Math.random() < 0.4 ? "rgba(226, 232, 240, " : "rgba(148, 163, 184, ",
+      // 6. LUMINOUS CONTRAIL RIBBON & VOLUMETRIC EXHAUST PARTICLES
+      const nozzleY = drawCraftY + 44 * craftScale;
+
+      if (!isReducedMotion && progress > 0.14 && progress < 0.92) {
+        contrail.push({ x: craftX, y: nozzleY + 6, age: 0 });
+        if (contrail.length > 44) contrail.shift();
+      }
+
+      // Render smooth glowing contrail behind ascending craft
+      if (contrail.length > 1) {
+        ctx.save();
+        for (let i = 1; i < contrail.length; i++) {
+          const prev = contrail[i - 1];
+          const curr = contrail[i];
+          curr.age += 0.028;
+          curr.y += speed * 0.28;
+          const t = i / contrail.length;
+          const alpha = Math.max(0, t * 0.36 * (1 - curr.age * 0.55));
+          if (alpha <= 0.005) continue;
+          ctx.strokeStyle = `rgba(147, 197, 253, ${alpha})`;
+          ctx.lineWidth = Math.max(1, t * 5.5 * craftScale);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(prev.x, prev.y);
+          ctx.lineTo(curr.x, curr.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Emit subtle volumetric mist & fine embers
+      if (!isReducedMotion && thrustPower > 0.15 && drawCraftY > -140) {
+        const plumeCount = progress < 0.26 ? 3 : 2;
+        for (let i = 0; i < plumeCount; i++) {
+          const spread = progress < 0.24 ? 3.2 : 1.5;
+          plumes.push({
+            x: craftX + (Math.random() - 0.5) * 10,
+            y: nozzleY + 8 + Math.random() * 6,
+            vx: (Math.random() - 0.5) * spread,
+            vy: 2.2 + Math.random() * 2.8 + speed * 0.28,
+            size: 8 + Math.random() * 6,
+            maxSize: (progress < 0.24 ? 46 : 30) + Math.random() * 18,
+            alpha: progress < 0.24 ? 0.28 : 0.18,
             life: 0,
-            maxLife: Math.random() * 36 + 32,
+            maxLife: 28 + Math.random() * 22,
+            warm: Math.random() < 0.22 && progress < 0.35,
           });
         }
 
-        for (let i = 0; i < 4; i++) {
-          sparkParticles.push({
-            x: rocketX + (Math.random() - 0.5) * 14,
-            y: nozzleY + Math.random() * 8,
-            vx: (Math.random() - 0.5) * 7,
-            vy: Math.random() * 9 + 6 + rocketSpeed * 0.5,
-            size: Math.random() * 3 + 1.5,
-            alpha: 1.0,
-            color: Math.random() < 0.6 ? "#fef08a" : "#f97316",
+        for (let i = 0; i < 2; i++) {
+          embers.push({
+            x: craftX + (Math.random() - 0.5) * 8,
+            y: nozzleY + 4,
+            vx: (Math.random() - 0.5) * 3.4,
+            vy: 4.5 + Math.random() * 5.5 + speed * 0.35,
+            size: 1 + Math.random() * 1.6,
             life: 0,
+            maxLife: 18 + Math.random() * 14,
+            color: Math.random() < 0.65 ? "#bfdbfe" : "#fde68a",
           });
         }
       }
 
-      // Render Smoke
+      // Render soft volumetric mist plumes
       ctx.save();
-      for (let i = smokeParticles.length - 1; i >= 0; i--) {
-        const p = smokeParticles[i];
+      for (let i = plumes.length - 1; i >= 0; i--) {
+        const p = plumes[i];
         p.life++;
         p.x += p.vx;
         p.y += p.vy;
-        p.size += (p.maxSize - p.size) * 0.05;
-        p.alpha = 0.88 * (1 - p.life / p.maxLife);
-
-        if (p.life >= p.maxLife || p.alpha <= 0.01) {
-          smokeParticles.splice(i, 1);
+        p.vx *= 0.985;
+        p.size += (p.maxSize - p.size) * 0.065;
+        const lifeFrac = p.life / p.maxLife;
+        const curAlpha = p.alpha * (1 - lifeFrac);
+        if (lifeFrac >= 1 || curAlpha <= 0.005) {
+          plumes.splice(i, 1);
           continue;
         }
-
-        const smokeGrad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
-        smokeGrad.addColorStop(0, `${p.color}${p.alpha})`);
-        smokeGrad.addColorStop(0.5, `${p.color}${p.alpha * 0.5})`);
-        smokeGrad.addColorStop(1, `${p.color}0)`);
-
-        ctx.fillStyle = smokeGrad;
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+        const rgb = p.warm ? "251, 191, 36" : "148, 163, 184";
+        grad.addColorStop(0, `rgba(${rgb}, ${curAlpha})`);
+        grad.addColorStop(0.55, `rgba(${rgb}, ${curAlpha * 0.35})`);
+        grad.addColorStop(1, `rgba(${rgb}, 0)`);
+        ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
 
-      // Render Sparks
+      // Render fine embers
       ctx.save();
-      for (let i = sparkParticles.length - 1; i >= 0; i--) {
-        const sp = sparkParticles[i];
-        sp.life++;
-        sp.x += sp.vx;
-        sp.y += sp.vy;
-        sp.alpha = Math.max(0, 1 - sp.life / 26);
-
-        if (sp.life >= 26 || sp.alpha <= 0.02) {
-          sparkParticles.splice(i, 1);
+      for (let i = embers.length - 1; i >= 0; i--) {
+        const em = embers[i];
+        em.life++;
+        em.x += em.vx;
+        em.y += em.vy;
+        const a = Math.max(0, 1 - em.life / em.maxLife);
+        if (a <= 0.02) {
+          embers.splice(i, 1);
           continue;
         }
-
-        ctx.fillStyle = sp.color;
-        ctx.globalAlpha = sp.alpha;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = em.color;
         ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.arc(em.x, em.y, em.size, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
 
-      // 5. THRUSTER JET FLAME
-      if (isFiring && currentRocketY < height + 80 && currentRocketY > -220) {
-        ctx.save();
-        const flameLength = (Math.random() * 26 + 68) * (1 + Math.min(rocketSpeed * 0.06, 0.75));
-        const flameWidth = 20 + Math.random() * 4;
-
-        const outerGlow = ctx.createRadialGradient(
-          rocketX,
-          nozzleY + 20,
-          4,
-          rocketX,
-          nozzleY + 30,
-          flameLength * 1.45
-        );
-        outerGlow.addColorStop(0, "rgba(59, 130, 246, 0.8)");
-        outerGlow.addColorStop(0.3, "rgba(249, 115, 22, 0.65)");
-        outerGlow.addColorStop(0.7, "rgba(239, 68, 68, 0.25)");
-        outerGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = outerGlow;
-        ctx.beginPath();
-        ctx.arc(rocketX, nozzleY + 30, flameLength * 1.35, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.moveTo(rocketX - flameWidth / 2, nozzleY);
-        ctx.quadraticCurveTo(
-          rocketX - flameWidth * 0.7,
-          nozzleY + flameLength * 0.6,
-          rocketX,
-          nozzleY + flameLength
-        );
-        ctx.quadraticCurveTo(
-          rocketX + flameWidth * 0.7,
-          nozzleY + flameLength * 0.6,
-          rocketX + flameWidth / 2,
-          nozzleY
-        );
-        ctx.closePath();
-
-        const flameGrad = ctx.createLinearGradient(
-          rocketX,
-          nozzleY,
-          rocketX,
-          nozzleY + flameLength
-        );
-        flameGrad.addColorStop(0, "#ffffff");
-        flameGrad.addColorStop(0.2, "#38bdf8");
-        flameGrad.addColorStop(0.5, "#fbbf24");
-        flameGrad.addColorStop(0.85, "#f97316");
-        flameGrad.addColorStop(1, "rgba(239, 68, 68, 0)");
-        ctx.fillStyle = flameGrad;
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.moveTo(rocketX - flameWidth * 0.25, nozzleY);
-        ctx.lineTo(rocketX, nozzleY + flameLength * 0.45);
-        ctx.lineTo(rocketX + flameWidth * 0.25, nozzleY);
-        ctx.closePath();
-        ctx.fillStyle = "#ffffff";
-        ctx.fill();
-
-        ctx.restore();
+      // 7. MACH PLUME + PRECISION AEROSPACE CRAFT
+      if (drawCraftY > -220 && drawCraftY < height + 120) {
+        drawMachPlume(craftX, nozzleY, craftScale, thrustPower, now);
+        drawAerospaceCraft(craftX, drawCraftY, craftScale, thrustPower);
       }
 
-      // 6. 2D VECTOR SPACE ROCKET
-      if (currentRocketY < height + 80 && currentRocketY > -180) {
-        ctx.save();
-        ctx.translate(rocketX, currentRocketY);
-
-        const rocketBloom = ctx.createRadialGradient(0, 0, 10, 0, 0, 65);
-        rocketBloom.addColorStop(0, "rgba(59, 130, 246, 0.38)");
-        rocketBloom.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = rocketBloom;
-        ctx.fillRect(-65, -85, 130, 170);
-
-        // Left Fin
-        ctx.beginPath();
-        ctx.moveTo(-13, 18);
-        ctx.lineTo(-34, 48);
-        ctx.lineTo(-15, 46);
-        ctx.closePath();
-        const finGradL = ctx.createLinearGradient(-34, 18, -13, 48);
-        finGradL.addColorStop(0, "#1d4ed8");
-        finGradL.addColorStop(1, "#0284c7");
-        ctx.fillStyle = finGradL;
-        ctx.fill();
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Right Fin
-        ctx.beginPath();
-        ctx.moveTo(13, 18);
-        ctx.lineTo(34, 48);
-        ctx.lineTo(15, 46);
-        ctx.closePath();
-        const finGradR = ctx.createLinearGradient(13, 18, 34, 48);
-        finGradR.addColorStop(0, "#1e40af");
-        finGradR.addColorStop(1, "#0369a1");
-        ctx.fillStyle = finGradR;
-        ctx.fill();
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Main Fuselage Body
-        ctx.beginPath();
-        ctx.moveTo(0, -68);
-        ctx.bezierCurveTo(16, -42, 18, 10, 14, 48);
-        ctx.lineTo(-14, 48);
-        ctx.bezierCurveTo(-18, 10, -16, -42, 0, -68);
-        ctx.closePath();
-
-        const bodyGrad = ctx.createLinearGradient(-18, 0, 18, 0);
-        bodyGrad.addColorStop(0, "#d1d5db");
-        bodyGrad.addColorStop(0.35, "#ffffff");
-        bodyGrad.addColorStop(0.7, "#f8fafc");
-        bodyGrad.addColorStop(1, "#94a3b8");
-        ctx.fillStyle = bodyGrad;
-        ctx.fill();
-        ctx.strokeStyle = "rgba(59, 130, 246, 0.4)";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        // Nose Cone Blue Accent
-        ctx.beginPath();
-        ctx.moveTo(0, -68);
-        ctx.lineTo(7, -46);
-        ctx.lineTo(-7, -46);
-        ctx.closePath();
-        ctx.fillStyle = "#2563eb";
-        ctx.fill();
-
-        // Cabin Window Porthole
-        ctx.beginPath();
-        ctx.arc(0, -18, 9, 0, Math.PI * 2);
-        ctx.fillStyle = "#0f172a";
-        ctx.fill();
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(-2, -20, 6, 0, Math.PI * 2);
-        const glassGrad = ctx.createRadialGradient(-2, -20, 1, -2, -20, 6);
-        glassGrad.addColorStop(0, "rgba(56, 189, 248, 0.9)");
-        glassGrad.addColorStop(0.7, "rgba(14, 165, 233, 0.4)");
-        glassGrad.addColorStop(1, "rgba(15, 23, 42, 0.9)");
-        ctx.fillStyle = glassGrad;
-        ctx.fill();
-
-        // Racing Stripes Decal
-        ctx.fillStyle = "#3b82f6";
-        ctx.fillRect(-14, 12, 28, 4);
-        ctx.fillStyle = "#f59e0b";
-        ctx.fillRect(-14, 18, 28, 2.5);
-
-        // Center Fin
-        ctx.beginPath();
-        ctx.moveTo(-2.5, 8);
-        ctx.lineTo(0, 48);
-        ctx.lineTo(2.5, 8);
-        ctx.closePath();
-        ctx.fillStyle = "#1e3a8a";
-        ctx.fill();
-
-        // Engine Bell Nozzle
-        ctx.beginPath();
-        ctx.moveTo(-10, 48);
-        ctx.lineTo(-13, 54);
-        ctx.lineTo(13, 54);
-        ctx.lineTo(10, 48);
-        ctx.closePath();
-        ctx.fillStyle = "#334155";
-        ctx.fill();
-        ctx.strokeStyle = "#64748b";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        ctx.restore();
-      }
-
-      // Continue animation loop during the fade-out dissolve
       animFrameIdRef.current = requestAnimationFrame(render);
     };
 
     animFrameIdRef.current = requestAnimationFrame(render);
 
     return () => {
-      window.removeEventListener("resize", handleResize);
-      if (animFrameIdRef.current) {
+      window.removeEventListener("resize", resize);
+      if (animFrameIdRef.current !== null) {
         cancelAnimationFrame(animFrameIdRef.current);
       }
     };
-  }, [durationSeconds]);
+  }, [flightDurationMs, triggerExit]);
+
+  const isRevealed = stage === "active";
+  const isExiting = stage === "exiting";
 
   const content = (
     <div
-      onClick={handleFinish}
-      className={`fixed inset-0 z-[999999] flex flex-col justify-end pointer-events-auto select-none overflow-hidden cursor-pointer transition-all duration-[1200ms] ease-out ${
-        fadingOut
-          ? "opacity-0 backdrop-blur-none pointer-events-none scale-[1.015]"
-          : "opacity-100 backdrop-blur-sm"
+      onClick={triggerExit}
+      className={`fixed inset-0 z-[999999] flex flex-col justify-between select-none overflow-hidden cursor-pointer bg-[#040508] will-change-transform transition-transform duration-[700ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
+        isExiting ? "-translate-y-full" : "translate-y-0"
       }`}
-      style={{ backgroundColor: "#02040a" }}
-      aria-label="Welcome launch animation"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Notorious Digital Media welcome launch sequence"
     >
-      {/* 2D Canvas Layer */}
+      {/* Full-Bleed HiDPI Canvas Cinematography */}
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 w-full h-full block"
+        className="absolute inset-0 w-full h-full block pointer-events-none"
       />
 
-      {/* ONLY The Skyrocket Line Below the Rocket */}
+      {/* Subtle bottom scrim to ensure crisp 4.5:1+ headline legibility over horizon */}
       <div
-        className={`relative z-20 text-center max-w-4xl mx-auto px-6 pb-16 sm:pb-20 transition-all duration-1000 transform ${
-          textVisible
-            ? "opacity-100 translate-y-0 filter blur-0"
-            : "opacity-0 translate-y-6 filter blur-sm"
+        className="absolute inset-x-0 bottom-0 h-[56%] pointer-events-none bg-gradient-to-t from-[#040508] via-[#040508]/78 to-transparent"
+        aria-hidden="true"
+      />
+
+      {/* Top Row: Minimal Wordmark + Accessible Skip Control */}
+      <div
+        className={`relative z-20 flex items-center justify-between px-5 sm:px-10 pt-5 sm:pt-8 transition-all duration-500 ${
+          isRevealed
+            ? "opacity-100 translate-y-0"
+            : isExiting
+            ? "opacity-0 -translate-y-3"
+            : "opacity-0 -translate-y-2"
         }`}
       >
-        <h1 className="text-3xl sm:text-5xl md:text-6xl font-black font-display text-white tracking-tight leading-tight drop-shadow-[0_8px_32px_rgba(0,0,0,0.95)]">
-          Get Ready to Skyrocket your{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-cyan-300 drop-shadow-[0_0_35px_rgba(59,130,246,0.65)]">
-            Credibility
+        <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
+          <span className="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-display font-bold inline-flex items-center justify-center shrink-0">
+            N
+          </span>
+          <span className="text-sm sm:text-base font-display font-semibold tracking-tight text-white">
+            Notorious Digital Media
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            triggerExit();
+          }}
+          className="min-h-[40px] px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-medium text-zinc-200 hover:text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          aria-label="Skip welcome animation and enter site"
+        >
+          <span>Enter Site</span>
+          <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+        </button>
+      </div>
+
+      {/* Lower-Center Editorial Typography Reveal */}
+      <div
+        className={`relative z-20 max-w-4xl mx-auto px-6 text-center mt-auto pb-8 sm:pb-12 transition-all duration-400 ${
+          isExiting ? "opacity-0 -translate-y-5" : "opacity-100 translate-y-0"
+        }`}
+      >
+        {/* Clean Unboxed Capabilities Line */}
+        <div
+          className={`flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs sm:text-[13px] text-zinc-400 mb-4 transition-all duration-500 delay-75 ${
+            isRevealed ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
+          }`}
+        >
+          <span>Wikipedia</span>
+          <span aria-hidden="true" className="text-zinc-600">
+            ·
+          </span>
+          <span>Press Coverage</span>
+          <span aria-hidden="true" className="text-zinc-600">
+            ·
+          </span>
+          <span>Account Recovery</span>
+          <span aria-hidden="true" className="text-zinc-600">
+            ·
+          </span>
+          <span>Web Design</span>
+        </div>
+
+        {/* Masked 2-Line Editorial Headline */}
+        <h1 className="font-display font-bold tracking-tight leading-[1.08] text-white text-[clamp(2rem,5.2vw,4.15rem)]">
+          <span className="block overflow-hidden pb-1">
+            <span
+              className={`block transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] delay-100 ${
+                isRevealed ? "translate-y-0" : "translate-y-[115%]"
+              }`}
+            >
+              Get ready to skyrocket
+            </span>
+          </span>
+          <span className="block overflow-hidden pb-1">
+            <span
+              className={`block transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] delay-200 ${
+                isRevealed ? "translate-y-0" : "translate-y-[115%]"
+              }`}
+            >
+              your{" "}
+              <span className="text-blue-400 drop-shadow-[0_0_28px_rgba(59,130,246,0.45)]">
+                credibility.
+              </span>
+            </span>
           </span>
         </h1>
+
+        <p
+          className={`mt-4 text-sm sm:text-base text-zinc-400 max-w-xl mx-auto leading-relaxed transition-all duration-600 delay-300 ${
+            isRevealed ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
+          }`}
+        >
+          Helping founders, public figures, and companies earn lasting trust on Google and major press.
+        </p>
+      </div>
+
+      {/* Bottom Minimal Launch Hairline & Progress Counter */}
+      <div
+        className={`relative z-20 px-5 sm:px-10 pb-6 sm:pb-8 transition-opacity duration-400 ${
+          isRevealed ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-between text-xs text-zinc-500 mb-2.5">
+            <span>Click anywhere to enter</span>
+            <span
+              ref={progressTextRef}
+              className="font-mono tabular-nums text-zinc-300 font-medium"
+            >
+              00%
+            </span>
+          </div>
+          <div className="h-[2.5px] w-full bg-white/10 overflow-hidden rounded-full">
+            <div
+              ref={progressBarRef}
+              className="h-full w-full bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400 origin-left will-change-transform"
+              style={{ transform: "scaleX(0)" }}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );

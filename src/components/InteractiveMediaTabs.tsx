@@ -111,7 +111,7 @@ export const MEDIA_OUTLETS: MediaOutlet[] = [
     monthlyReaders: "32M+",
     syndicationRate: "Bloomberg News Feed & Flipboard Top Stories",
     wikiEligible: true,
-    editorialTimeline: "10 - 18 Days",
+    editorialTimeline: "7 - 14 Days",
     accentColor: "from-teal-400 via-emerald-500 to-cyan-600",
     glowColor: "rgba(20, 184, 166, 0.4)",
     category: "Tech & Growth",

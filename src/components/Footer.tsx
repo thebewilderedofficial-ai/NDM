@@ -1,10 +1,5 @@
 import React from "react";
-import { 
-  ExternalLink, 
-  Mail, 
-  Globe, 
-  ArrowUpRight 
-} from "lucide-react";
+import { ExternalLink, Mail, Globe, ArrowUpRight } from "lucide-react";
 import { SERVICES_DATA } from "../data";
 import { Service } from "../types";
 
@@ -13,6 +8,7 @@ interface FooterProps {
   agencyEmail?: string;
   className?: string;
   onSelectService?: (service: Service) => void;
+  onOpenKnowledgePanelTool?: () => void;
   onNavigateHome?: () => void;
 }
 
@@ -21,105 +17,114 @@ export default function Footer({
   agencyEmail = "notoriousdigitalmedia@gmail.com",
   className = "",
   onSelectService,
+  onOpenKnowledgePanelTool,
   onNavigateHome,
 }: FooterProps) {
   const cleanPhone = whatsappNumber.replace(/[^0-9]/g, "");
-  const whatsappUrl = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=Hello%20Notorious%20Digital%20Media%2C%20I%20am%20reaching%20out%20for%20PR%2C%20Wikipedia%20and%20digital%20authority%20services.`;
-
-  const servicesList = [
-    { label: "Wikipedia Page Creation", id: "wikipedia" },
-    { label: "Instagram Recovery", id: "instagram-unban" },
-    { label: "Organic PR", id: "press-syndication" },
-    { label: "News Wire PR", id: "news-pr" },
-    { label: "Web Development", id: "web-development" },
-  ];
+  const whatsappUrl = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=Hello%20Notorious%20Digital%20Media%2C%20I%20would%20like%20to%20learn%20more%20about%20your%20services.`;
 
   return (
-    <footer 
-      id="universal-agency-footer" 
-      className={`relative w-full border-t border-zinc-900/90 bg-zinc-950 text-zinc-400 ${className}`}
+    <footer
+      id="universal-agency-footer"
+      className={`relative w-full border-t border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-[#09090b] text-zinc-600 dark:text-zinc-400 transition-colors ${className}`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-          
-          {/* Brand & Brief Description (5 cols) */}
-          <div className="md:col-span-5 space-y-3">
-            <div 
-              className="flex items-center space-x-2.5 cursor-pointer group inline-flex"
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
+          {/* Brand */}
+          <div className="md:col-span-5 space-y-3.5">
+            <button
+              type="button"
+              className="inline-flex items-center gap-2.5 cursor-pointer group text-left"
               onClick={() => onNavigateHome && onNavigateHome()}
             >
-              <div className="w-7 h-7 bg-gradient-to-tr from-blue-500 via-indigo-500 to-cyan-400 rounded-lg flex items-center justify-center shadow-md shadow-black/40 px-1 group-hover:scale-105 transition">
-                <span className="font-display font-extrabold text-white text-[10px] tracking-tight">NDM</span>
+              <div className="w-8 h-8 bg-zinc-950 dark:bg-white rounded-lg flex items-center justify-center shrink-0">
+                <span className="font-display font-bold text-white dark:text-zinc-950 text-[11px] tracking-tight">
+                  NDM
+                </span>
               </div>
-              <span className="font-display font-bold text-white text-sm tracking-tight">
-                NOTORIOUS DIGITAL MEDIA
+              <span className="font-display font-bold text-zinc-950 dark:text-white text-sm tracking-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
+                Notorious Digital Media
               </span>
-            </div>
+            </button>
 
-            <p className="text-xs text-zinc-400 leading-relaxed max-w-sm">
-              Executive authority agency delivering high-tier Wikipedia pages, human-desk social recoveries, verified wire press syndication, and digital presence.
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-sm">
+              Helping founders, public figures, and brands earn lasting online
+              trust through Wikipedia pages, press coverage, account recovery,
+              verification, and custom websites.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
+            <div className="pt-1">
               <a
                 href={`mailto:${agencyEmail}`}
                 id="footer-email-badge"
-                className="inline-flex items-center space-x-1.5 text-zinc-400 hover:text-white transition"
+                className="inline-flex items-center gap-2 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition"
               >
-                <Mail className="w-3.5 h-3.5 text-indigo-400" />
+                <Mail className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span>{agencyEmail}</span>
               </a>
             </div>
           </div>
 
-          {/* Quick Services Links (4 cols) */}
-          <div className="md:col-span-4 space-y-2.5">
-            <h4 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-zinc-300">
+          {/* Services Links */}
+          <div className="md:col-span-4 space-y-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-200">
               Services
             </h4>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
-              {servicesList.map((item) => {
-                const srv = SERVICES_DATA.find((s) => s.id === item.id);
-                return srv && onSelectService ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
+              {SERVICES_DATA.map((srv) =>
+                onSelectService ? (
                   <button
-                    key={item.id}
+                    key={srv.id}
+                    type="button"
                     onClick={() => onSelectService(srv)}
-                    className="text-left text-zinc-400 hover:text-indigo-400 transition truncate py-0.5"
+                    className="text-left text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition truncate cursor-pointer"
                   >
-                    {item.label}
+                    {srv.title}
                   </button>
                 ) : (
                   <a
-                    key={item.id}
+                    key={srv.id}
                     href={whatsappUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-zinc-400 hover:text-indigo-400 transition truncate py-0.5"
+                    className="text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition truncate"
                   >
-                    {item.label}
+                    {srv.title}
                   </a>
-                );
-              })}
+                )
+              )}
             </div>
           </div>
 
-          {/* Contact / Direct Links (3 cols) */}
-          <div className="md:col-span-3 space-y-2.5">
-            <h4 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-zinc-300">
-              Direct Desk
+          {/* Direct Contact & Tools */}
+          <div className="md:col-span-3 space-y-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-200">
+              Tools &amp; Contact
             </h4>
-            <ul className="space-y-1.5 text-xs">
+            <ul className="space-y-2.5 text-sm">
+              {onOpenKnowledgePanelTool && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenKnowledgePanelTool}
+                    className="inline-flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition text-left cursor-pointer"
+                  >
+                    <span>Google Knowledge Panel Checker</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                  </button>
+                </li>
+              )}
               <li>
                 <a
                   href="https://www.notoriousdigitalmedia.com"
                   target="_blank"
                   rel="noreferrer"
                   id="footer-website-badge"
-                  className="inline-flex items-center space-x-1.5 text-zinc-400 hover:text-white transition"
+                  className="inline-flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition"
                 >
-                  <Globe className="w-3.5 h-3.5 text-blue-400" />
+                  <Globe className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                   <span>notoriousdigitalmedia.com</span>
-                  <ExternalLink className="w-3 h-3 text-zinc-500 ml-0.5" />
+                  <ExternalLink className="w-3 h-3 text-zinc-400 shrink-0" />
                 </a>
               </li>
               <li className="pt-1">
@@ -127,24 +132,24 @@ export default function Footer({
                   href={whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center space-x-1 text-xs text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 px-2.5 py-1 rounded-lg transition"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-900 dark:text-white bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200/80 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 px-3.5 py-2 rounded-xl transition"
                 >
                   <span>Chat on WhatsApp</span>
-                  <ArrowUpRight className="w-3 h-3 text-emerald-400" />
+                  <ArrowUpRight className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 </a>
               </li>
             </ul>
           </div>
-
         </div>
 
-        {/* Compact Bottom Bar */}
-        <div className="mt-8 pt-5 border-t border-zinc-900 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-zinc-500 font-mono">
+        {/* Bottom Copyright Row */}
+        <div className="mt-10 pt-6 border-t border-zinc-200 dark:border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
           <p>
-            &copy; {new Date().getFullYear()} NOTORIOUS DIGITAL MEDIA. ALL RIGHTS RESERVED.
+            &copy; {new Date().getFullYear()} Notorious Digital Media. All
+            rights reserved.
           </p>
+          <p>WhatsApp: {whatsappNumber}</p>
         </div>
-
       </div>
     </footer>
   );

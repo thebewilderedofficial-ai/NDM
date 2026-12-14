@@ -15,7 +15,7 @@ export interface Service {
   badge: string;
   iconName: string;
   featured: boolean;
-  difficulty: "Guaranteed" | "High Success" | "Custom Scope";
+  difficulty: "Guaranteed" | "High Success" | "Custom Scope" | "100% Recovery Rate";
   avgTimeline: string;
   startingPrice: string;
   gradient: string; // Tailwind gradient class

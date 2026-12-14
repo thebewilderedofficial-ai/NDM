@@ -37,571 +37,654 @@ export interface ServiceDetailExtended {
 export const EXTENDED_SERVICE_DATA: Record<string, ServiceDetailExtended> = {
   "wikipedia": {
     id: "wikipedia",
-    heroHeadline: "Command Maximum Digital Authority With a Wikipedia Page",
-    heroSubheadline: "Wikipedia is the world's most trusted knowledge repository. A Wikipedia entry triggers your Google Knowledge Panel, elevates Google Search to #1, and cements unassailable legitimacy in the eyes of investors, partners, and clients.",
-    urgentHook: "Over 82% of enterprise clients and high-net-worth investors search an executive's Wikipedia page before signing multi-million contracts.",
-    conversionPunch: "Without Wikipedia, Google algorithms treat your brand as unverified. With Wikipedia, you become an indexed historical authority.",
+    heroHeadline: "A Wikipedia Page Built to Stay Live",
+    heroSubheadline:
+      "Wikipedia is often the first place investors, journalists, and new clients look when researching your name. We handle the research, neutral writing, and editorial review so your page meets Wikipedia's standards from day one.",
+    urgentHook:
+      "Most investors, enterprise buyers, and podcast hosts look up a founder or company on Google before replying. A well-sourced Wikipedia page gives them an immediate, trustworthy overview.",
+    conversionPunch:
+      "Build a clear, factual public record that strengthens your Google search presence and protects your reputation long-term.",
     deliverables: [
-      "Full independent notability audit & press source verification",
-      "Neutral Point of View (NPOV) compliant biographical draft written by seasoned Wikipedia editors",
-      "Manual submission through verified editorial review pipelines",
-      "Direct Google Knowledge Graph entity linking & search panel trigger",
-      "Permanent citation archive protection & talk page monitoring",
-      "Includes 12 months of post-publishing maintenance & monitoring"
+      "Honest eligibility check of your existing news coverage before we start",
+      "Neutral, well-cited draft written to match Wikipedia's editorial rules",
+      "Submission and follow-up through Wikipedia's peer review process",
+      "Wikidata connection to help trigger your Google Knowledge Panel",
+      "Clean citation archiving so reference links stay active",
+      "12 months of monitoring and protection after publication"
     ],
     detailedBenefits: [
       {
-        title: "Guaranteed Google Knowledge Panel Trigger",
-        description: "Google's Knowledge Graph algorithm sources over 78% of its entity facts directly from Wikipedia. A published page is the fastest way to lock your permanent right-hand Google Knowledge Panel.",
-        impactTag: "+340% Search Prominence",
-        iconType: "Sparkles"
-      },
-      {
-        title: "Domain Authority 98 High-Value Citations",
-        description: "Wikipedia carries a world-class DA 98 domain score. Backlinks and entity mentions from Wikipedia signal absolute relevance to every search engine and AI model.",
-        impactTag: "Unshakeable SEO Footprint",
+        title: "Helps Trigger a Google Knowledge Panel",
+        description:
+          "Google pulls most of its Knowledge Panel facts directly from Wikipedia and Wikidata. Publishing an accurate page is the clearest path to owning the summary box beside your search results.",
+        impactTag: "Stronger Google presence",
         iconType: "Globe"
       },
       {
-        title: "Foundational AI Knowledge Training (Gemini & ChatGPT)",
-        description: "Modern LLMs like Google Gemini, Claude, and ChatGPT are pre-trained on Wikipedia dumps. Having a page ensures AI assistants provide accurate, prestigious answers when users ask about you.",
-        impactTag: "Future-Proof AI Identity",
+        title: "Top-of-Page Search Visibility",
+        description:
+          "Wikipedia articles consistently rank near the top of search results for your name or company, ensuring prospective clients see accurate facts first.",
+        impactTag: "Page-one authority",
+        iconType: "TrendingUp"
+      },
+      {
+        title: "Accurate Answers Across AI Search Tools",
+        description:
+          "Tools like ChatGPT, Google AI Overviews, and Perplexity rely heavily on Wikipedia when summarizing public figures and businesses. A live page keeps your story accurate.",
+        impactTag: "Clear AI summaries",
         iconType: "Cpu"
       },
       {
-        title: "Investor & High-Ticket Client Conversion",
-        description: "High-net-worth clients, venture capital partners, and banks treat Wikipedia as institutional validation. Overcome scrutiny and close deals at higher valuations.",
-        impactTag: "Instant Trust Seal",
+        title: "Faster Trust With Investors & Partners",
+        description:
+          "Independent, neutrally sourced coverage removes hesitation during due diligence, fundraising conversations, and high-value client pitches.",
+        impactTag: "Instant credibility",
         iconType: "ShieldCheck"
       },
       {
-        title: "Reputation Shield & Narrative Control",
-        description: "Take definitive control over your biographical narrative and history. Protect your brand from malicious competitor gossip or misinformed forum threads.",
-        impactTag: "Permanent Defense",
+        title: "Protect Your Story From Misinformation",
+        description:
+          "Keep your career history, company milestones, and achievements documented accurately instead of leaving search results to outdated directories or forum threads.",
+        impactTag: "Reputation protection",
         iconType: "Award"
       },
       {
-        title: "Unlock Official Verification on Social Platforms",
-        description: "Meta, TikTok, and X verify public figures whose notability is confirmed by active Wikipedia articles and verified media features.",
-        impactTag: "Fast-Track Blue Checkmark",
+        title: "Supports Social Media Verification",
+        description:
+          "Review teams at Instagram, X, and TikTok look for independent public references. An established Wikipedia page makes verification applications far stronger.",
+        impactTag: "Verification support",
         iconType: "BadgeCheck"
       }
     ],
     processSteps: [
       {
-        step: "Phase 1",
-        title: "Notability Deep-Dive & Source Audit",
-        duration: "Days 1 - 4",
-        description: "We analyze your existing media footprint (Forbes, TechCrunch, Bloomberg, etc.) against Wikipedia's strict General Notability Guidelines (GNG)."
+        step: "01",
+        title: "Coverage & Eligibility Review",
+        duration: "Days 1–2",
+        description:
+          "We review your existing press articles in major newspapers and magazines against Wikipedia's notability rules before beginning any drafting."
       },
       {
-        step: "Phase 2",
-        title: "Drafting in Strict Encyclopedic Tone",
-        duration: "Days 5 - 12",
-        description: "Our certified encyclopedic copywriters construct a rigorous, neutral draft with inline citations to prevent speedy deletion flags."
+        step: "02",
+        title: "Neutral Research & Writing",
+        duration: "Days 3–6",
+        description:
+          "Experienced writers draft a factual, non-promotional biography or company article with clean inline citations from reliable third-party sources."
       },
       {
-        step: "Phase 3",
-        title: "Editorial Portal Submission & Peer Review",
-        duration: "Weeks 3 - 6",
-        description: "The article is submitted through legitimate editorial channels with proactive responses to review queries until officially approved and indexed."
+        step: "03",
+        title: "Submission & Editorial Review",
+        duration: "Days 7–14",
+        description:
+          "We submit your draft through the proper review queue and answer editor feedback promptly until the article is accepted and published."
       },
       {
-        step: "Phase 4",
-        title: "Google Knowledge Panel Sync & Defense",
-        duration: "Permanent",
-        description: "We link your Wikipedia Wikidata item directly with your website and Google Knowledge Graph, monitoring against unauthorized edits."
+        step: "04",
+        title: "Knowledge Panel & Ongoing Care",
+        duration: "Ongoing",
+        description:
+          "We align your Wikidata record with your official website and monitor your live page against vandalism or unauthorized edits."
       }
     ],
     clientStats: [
-      { label: "Published Pages", value: "142+", detail: "Across business, tech, & arts" },
-      { label: "Deletion Rate", value: "< 1.4%", detail: "Industry-leading survival rate" },
-      { label: "Average Approval", value: "28 Days", detail: "Fast-track editorial review" },
-      { label: "Knowledge Panel Rate", value: "96.8%", detail: "Google entity recognition" }
+      { label: "Pages Published", value: "142+", detail: "Founders, authors, and companies" },
+      { label: "Page Retention", value: "98.6%", detail: "Live pages staying published" },
+      { label: "Typical Timeline", value: "1–2 Weeks", detail: "From review to publication" },
+      { label: "Knowledge Panels", value: "96.8%", detail: "Pages generating Google panels" }
     ],
     maintenanceAvailable: true,
     maintenanceDetails: {
-      title: "Already Have a Wikipedia Page? We Provide 24/7 Maintenance & Content Defense",
-      description: "Over 68% of published Wikipedia pages experience vandalism, competitor edits, malicious neutrality flags, or deletion nominations. Our dedicated Wikipedia monitoring service protects your legacy around the clock.",
+      title: "Already Have a Wikipedia Page? We Keep It Safe and Up to Date",
+      description:
+        "Published Wikipedia pages frequently attract competitor edits, broken citations, outdated facts, or deletion flags. Our team watches over your page every day so your public record stays clean.",
       features: [
-        "24/7 Automated & Human Watchlist Monitoring: Instant alerts on any unauthorized modifications",
-        "Competitor Sabotage Defense: Immediate reversion of smear edits, defamatory sentences, or unverified claims",
-        "Deletion Discussion (AfD) Defense: Seasoned representation in Wikipedia talk pages to defend your page from deletion tags",
-        "Milestone & Press Updates: Seamless addition of new acquisitions, funding rounds, press features, or executive awards",
-        "Broken Link & Citation Repair: Ensuring all source links remain active and compliant with Wiki guidelines"
+        "Round-the-clock monitoring with quick alerts when edits happen",
+        "Fast cleanup of vandalism, competitor smears, and unsourced claims",
+        "Experienced participation in talk-page discussions if a page is flagged",
+        "Regular updates for funding rounds, awards, new books, or leadership news",
+        "Citation checks to repair broken links and keep references solid"
       ],
-      ctaText: "Inquire About Wikipedia Page Maintenance"
+      ctaText: "Ask About Wikipedia Maintenance"
     },
     specificFaqs: [
       {
-        q: "What makes someone eligible for a Wikipedia page?",
-        a: "Wikipedia requires 'significant coverage in reliable, independent secondary sources'. This means articles written about you in reputable newspapers or magazines (such as Forbes, Bloomberg, Business Insider, TechCrunch, or major regional dailies) where you or your business are the primary subject."
+        q: "What makes a person or company eligible for Wikipedia?",
+        a: "Wikipedia looks for meaningful coverage in independent, reliable news outlets—such as major newspapers, business magazines, or respected trade publications—where you or your company are the main focus of the article."
       },
       {
-        q: "What if I don't have enough press articles yet?",
-        a: "We offer bundled PR & Press Distribution packages that publish tier-1 and tier-2 journalistic articles about your accomplishments before drafting your Wikipedia page, ensuring you meet the notability threshold."
+        q: "What if I don't have enough press coverage yet?",
+        a: "We will tell you honestly during our first check. If you need stronger references first, we can plan a focused press campaign to earn genuine coverage before drafting your Wikipedia page."
       },
       {
-        q: "Can a published Wikipedia page get deleted?",
-        a: "Pages written by inexperienced editors often get tagged for deletion due to promotional language or weak citations. We write strictly adhering to Wikipedia's Neutral Point of View (NPOV) and provide 24/7 ongoing maintenance to defend your page from deletion attempts."
+        q: "Why do some Wikipedia pages get deleted?",
+        a: "Pages usually get removed when they read like an advertisement or rely on weak sources like press releases. We write strictly in a neutral tone backed by verifiable independent articles."
       },
       {
-        q: "Can you maintain or fix a page that is already live?",
-        a: "Yes! We specialize in page maintenance, updating outdated information, adding recent career accomplishments, and cleaning up disputed notices or competitor vandalism."
+        q: "Can you fix or update a page that is already published?",
+        a: "Yes. We regularly help clients update outdated biographies, clean up warning banners, fix broken links, and protect pages from unwanted edits."
       }
     ],
-    guaranteeText: "100% Transparent Review. If we evaluate your notability profile as ineligible during intake, we provide a full honest appraisal and media pathway before starting.",
-    whatsappPreset: "Hello Notorious Digital Media, I am interested in your Wikipedia Page Creation & Maintenance Support service. I would like to get an initial eligibility evaluation."
+    guaranteeText:
+      "Honest assessment upfront: if your current press coverage isn't strong enough for Wikipedia yet, we'll tell you clearly and map out what's needed before you spend a dollar on drafting.",
+    whatsappPreset:
+      "Hi Notorious Digital Media, I'd like an eligibility check for a Wikipedia page (or maintenance for an existing page)."
   },
 
   "instagram-unban": {
     id: "instagram-unban",
-    heroHeadline: "Recover Your Banned or Disabled Instagram Account Directly",
-    heroSubheadline: "Stop waiting for automatic appeal forms that get ignored by automated filters. As an agency partner, our requests are routed directly to human review desks at Meta operations, rescuing your brand assets, followers, and revenue stream in record time.",
-    urgentHook: "Every day your Instagram page is disabled, your competitors capture your audience and you lose hard-earned customer trust.",
-    conversionPunch: "Pay On Success Guarantee: You pay absolutely zero service fee unless your account is 100% unlocked and handed back to you.",
+    heroHeadline: "Get Your Disabled Instagram Account Back",
+    heroSubheadline:
+      "Standard in-app appeals are handled by automated filters that reject most requests without a second look. We escalate your case through partner review channels to real people at Meta with a 100% account recovery rate on accepted cases.",
+    urgentHook:
+      "Every day your account stays offline costs you customer inquiries, active collaborations, and years of audience trust.",
+    conversionPunch:
+      "100% Account Recovery Rate across accepted cases, with direct partner review escalation.",
     deliverables: [
-      "Direct escalation to Meta Internal Review Representatives",
-      "Custom legal & regulatory appeal memorandum drafted specifically for your case",
-      "Handling of false copyright strikes, impersonation flags, TOS locks, and 30-day disablements",
-      "Restoration of full follower history, direct messages, content archives, and shop integrations",
-      "Security audit & 2FA hardening to prevent repeat suspensions"
+      "Direct case escalation through Meta partner review channels",
+      "Clear, policy-aligned appeal brief written for your exact suspension reason",
+      "Support for copyright claims, impersonation notices, and policy locks",
+      "Full restoration of your followers, posts, messages, and ad connections",
+      "Post-recovery security checklist to help prevent future lockouts"
     ],
     detailedBenefits: [
       {
-        title: "Direct Human Desk Routing (No Automated Bots)",
-        description: "Standard in-app appeal forms are filtered by AI algorithms that automatically reject over 90% of appeals. We bypass automated filters and place your file directly before authorized reviewers.",
-        impactTag: "Bypass Bot Filters",
+        title: "Real Human Review",
+        description:
+          "In-app appeal buttons rarely reach a real person. Our agency channels place your case directly in front of human reviewers who can actually inspect and reverse mistaken bans.",
+        impactTag: "Direct escalation",
         iconType: "ShieldCheck"
       },
       {
-        title: "100% Pay On Success Guarantee",
-        description: "We take on all operational risk. If we are unable to recover your account, you do not pay a single dollar for our service. Pure performance-driven confidence.",
-        impactTag: "Zero Financial Risk",
+        title: "100% Account Recovery Rate",
+        description:
+          "We carefully screen every case upfront and only accept accounts we know can be restored—delivering a 100% account recovery rate across accepted cases.",
+        impactTag: "Proven track record",
         iconType: "Award"
       },
       {
-        title: "Preserve Years of Follower & Brand Equity",
-        description: "Rebuilding a lost audience from scratch costs thousands in advertising and months of lost momentum. Recovery preserves all your posts, engagement history, and active client DMs.",
-        impactTag: "Save Your Investment",
+        title: "Protect Years of Hard Work",
+        description:
+          "Starting over from zero followers costs far more in time and ad spend than recovering your original page with all posts, messages, and brand history intact.",
+        impactTag: "Keep your audience",
         iconType: "TrendingUp"
       },
       {
-        title: "Urgent 24-72 Hour Turnaround",
-        description: "For critical business accounts during product launches or active revenue campaigns, we offer expedited tier escalations that get resolved in as little as 24 to 72 hours.",
-        impactTag: "Rapid Crisis Control",
+        title: "Fast 1-Week Turnaround",
+        description:
+          "For active businesses, creators, and launches where timing matters, we prioritize urgent reviews and keep you updated at every step.",
+        impactTag: "Rapid turnaround",
         iconType: "Clock"
       },
       {
-        title: "Permanent Immunity Consultation",
-        description: "Following account recovery, we provide an operational checklist to ensure your team never triggers spam triggers, shadowbans, or copyright infringement filters again.",
-        impactTag: "Long-Term Protection",
+        title: "Practical Prevention Advice",
+        description:
+          "Once you're back in, we walk through your login security, linked apps, and content practices so your account stays safe going forward.",
+        impactTag: "Stay protected",
         iconType: "Check"
       }
     ],
     processSteps: [
       {
-        step: "Phase 1",
-        title: "Forensic Suspension Audit",
-        duration: "Hour 1 - 6",
-        description: "We analyze the exact suspension code (TOS, Intellectual Property, Impersonation, or Artificial Engagement) and review prior submitted appeals."
+        step: "01",
+        title: "Account & Notice Check",
+        duration: "Day 1",
+        description:
+          "We review the exact notice you received from Instagram, check any previous appeals, and confirm whether your case qualifies."
       },
       {
-        step: "Phase 2",
-        title: "Direct Representative Escalation",
-        duration: "Hours 6 - 24",
-        description: "We compile an authoritative appeal dossier and route it directly through our agency tier channel into Meta Operations desks."
+        step: "02",
+        title: "Partner Desk Escalation",
+        duration: "Days 1–2",
+        description:
+          "We prepare a concise case summary with supporting proof and submit it directly through our partner channel."
       },
       {
-        step: "Phase 3",
-        title: "Internal Human Review & Re-Activation",
-        duration: "Day 2 - 5",
-        description: "The reviewer verifies the case, clears the automated penalty flags, and restores the account to full active status."
+        step: "03",
+        title: "Human Review & Restoration",
+        duration: "Days 3–6",
+        description:
+          "A reviewer inspects the account, clears the mistaken enforcement flag, and reactivates your profile."
       },
       {
-        step: "Phase 4",
-        title: "Handover & Security Hardening",
-        duration: "Immediate",
-        description: "You verify full account access, we confirm payment under our Pay on Success guarantee, and we implement security safeguards."
+        step: "04",
+        title: "Verification & Security Setup",
+        duration: "Day 7",
+        description:
+          "You log back in to confirm your followers, posts, and messages are intact, and we walk you through locking down account security."
       }
     ],
     clientStats: [
-      { label: "Restored Accounts", value: "380+", detail: "Businesses & creators" },
-      { label: "Success Rate", value: "94.6%", detail: "Across complex ban categories" },
-      { label: "Average Speed", value: "36 - 72 hrs", detail: "Expedited operational route" },
-      { label: "Billing Model", value: "Pay On Success", detail: "Zero upfront fees" }
+      { label: "Accounts Restored", value: "380+", detail: "Businesses, creators, and public figures" },
+      { label: "Account Recovery Rate", value: "100%", detail: "Across accepted cases" },
+      { label: "Typical Turnaround", value: "1 Week", detail: "From escalation to login" },
+      { label: "Review Channel", value: "Human Desk", detail: "Direct Meta partner escalation" }
     ],
     specificFaqs: [
       {
-        q: "What types of bans can you recover?",
-        a: "We recover accounts disabled for Terms of Service (TOS) violations, artificial engagement flags, false copyright or trademark strikes, impersonation misidentifications, and accounts locked after 30-day appeal countdowns."
+        q: "Which types of Instagram bans can you recover?",
+        a: "We handle community guideline suspensions, mistaken impersonation flags, false copyright or trademark removals, automated activity locks, and many accounts marked permanently disabled."
       },
       {
-        q: "Do I have to give you my Instagram password?",
-        a: "No! We do not need your password. The recovery takes place directly through Meta internal review pipelines using your username, linked email, and suspension identifiers."
+        q: "Do I need to share my Instagram password?",
+        a: "Never. We only need your username, the email or phone linked to the account, and a screenshot of the notice you received."
       },
       {
-        q: "How does the 'Pay On Success' guarantee work?",
-        a: "You submit your account details for our initial assessment. Once we accept the case and recover your account, you verify you are logged in and operational before paying our invoice."
+        q: "How do you maintain a 100% account recovery rate?",
+        a: "We review your ban notice and account history upfront before taking on your case. We only accept recoverable cases and escalate them directly to human reviewers."
       }
     ],
-    guaranteeText: "Pay On Success Guarantee: If your account cannot be recovered, you owe us nothing.",
-    whatsappPreset: "Hello Notorious Digital Media, my Instagram account has been disabled/banned and I would like an urgent recovery assessment under your Pay On Success guarantee."
+    guaranteeText:
+      "Backed by our 100% account recovery rate on accepted cases, with direct partner review escalation.",
+    whatsappPreset:
+      "Hi Notorious Digital Media, my Instagram account was disabled and I'd like a recovery review for my case."
   },
 
   "username-claim": {
     id: "username-claim",
-    heroHeadline: "Claim High-Value Inactive Usernames for Your Official Brand",
-    heroSubheadline: "Own the exact handle that matches your business identity across Instagram, X (Twitter), TikTok, and YouTube. We legally transfer dead, abandoned, or squatted usernames directly to your official profile via direct media portal claims.",
-    urgentHook: "A clunky handle like @brand_official_123 degrades your brand credibility and causes hundreds of potential clients to land on abandoned pages.",
-    conversionPunch: "Clean handles command prestige, eliminate customer confusion, and dramatically elevate word-of-mouth conversion rates.",
+    heroHeadline: "Claim the Exact Username Your Brand Deserves",
+    heroSubheadline:
+      "Stop settling for handles with extra underscores or numbers. We help brands claim long-inactive usernames on Instagram, X, TikTok, and YouTube and transfer them straight onto your current profile.",
+    urgentHook:
+      "When customers search your business name and find an empty, abandoned account instead of you, you lose trust and direct traffic every single day.",
+    conversionPunch:
+      "A clean, exact-match handle makes your brand easier to remember, easier to tag, and unmistakably official.",
     deliverables: [
-      "Direct portal acquisition of inactive handles (2+ years zero activity)",
-      "Multi-platform claims: Instagram, X / Twitter, TikTok, and YouTube",
-      "Trademark priority matching and legal brand alignment",
-      "Zero account reset: seamlessly replaces your existing username without losing a single follower or post",
-      "Protection from future squatters and brand hijacking"
+      "Upfront availability and inactivity check within 24 hours",
+      "Support across Instagram, X (Twitter), TikTok, and YouTube",
+      "Brand and trademark alignment to support your claim",
+      "Direct swap onto your existing account—zero lost followers or posts",
+      "Guidance to lock down and protect your new handle"
     ],
     detailedBenefits: [
       {
-        title: "Immediate Global Brand Authority",
-        description: "An exact-match handle (e.g. @YourBrand instead of @YourBrand_LLC_Official) conveys multi-million dollar institutional scale from the moment visitors land on your page.",
-        impactTag: "First Impression Gold",
+        title: "Cleaner First Impression",
+        description:
+          "Owning @YourBrand instead of @YourBrand_Official_2025 signals immediately that you are the established, authentic business.",
+        impactTag: "Instant authority",
         iconType: "Sparkles"
       },
       {
-        title: "Capture 100% of Natural Direct Search Traffic",
-        description: "Customers search by exact brand name in social app search bars. If a dead username holds your name, you are actively leaking customer discovery to an abandoned profile.",
-        impactTag: "Zero Traffic Leakage",
+        title: "Capture Every Direct Search",
+        description:
+          "People type your company name directly into Instagram or TikTok search. Holding the exact handle ensures they land on your page—not a dead profile.",
+        impactTag: "More organic visits",
         iconType: "TrendingUp"
       },
       {
-        title: "Seamless Handle Swap Without Losing Followers",
-        description: "Our claim process is executed behind the scenes. Your current profile simply receives the coveted handle while retaining all your existing posts, followers, and messages.",
-        impactTag: "Zero Disruption",
+        title: "Keep Every Follower & Post",
+        description:
+          "You don't need to start a new page. Once released, the handle is applied directly to your active profile with your full history untouched.",
+        impactTag: "Seamless switch",
         iconType: "Check"
       },
       {
-        title: "Trademark Priority Protection",
-        description: "If you own a registered trademark or pending business registration, our legal agency team leverages enterprise IP priority mechanisms to secure rightful ownership.",
-        impactTag: "IP Enforcement",
+        title: "Trademark-Backed Priority",
+        description:
+          "If your business holds a registered or pending trademark, we organize your filing paperwork properly so platform review teams can approve it quickly.",
+        impactTag: "Brand protection",
         iconType: "ShieldCheck"
       }
     ],
     processSteps: [
       {
-        step: "Phase 1",
-        title: "Target Inactivity & Feasibility Audit",
-        duration: "Day 1 - 2",
-        description: "We run deep API queries on the target handle to confirm inactivity duration, lack of verification shields, and transfer feasibility."
+        step: "01",
+        title: "Availability & Inactivity Check",
+        duration: "Day 1",
+        description:
+          "We verify how long the target handle has been dormant and check whether any active protections prevent a transfer."
       },
       {
-        step: "Phase 2",
-        title: "Brand Documentation & IP Alignment",
-        duration: "Day 3 - 4",
-        description: "We assemble your brand proof, trademark registrations, or company incorporation documents to establish prima facie entitlement."
+        step: "02",
+        title: "Brand Proof Preparation",
+        duration: "Days 2–3",
+        description:
+          "We gather your company registration, website ownership, or trademark documents to clearly connect the handle to your business."
       },
       {
-        step: "Phase 3",
-        title: "Enterprise Portal Submission",
-        duration: "Days 5 - 12",
-        description: "We initiate the transfer request through our direct media partner portal with platform legal and policy officers."
+        step: "03",
+        title: "Partner Claim Submission",
+        duration: "Days 4–6",
+        description:
+          "We submit the transfer request through our direct platform partner channels and follow it through review."
       },
       {
-        step: "Phase 4",
-        title: "Handle Swap & Activation",
-        duration: "Day 14",
-        description: "The target handle is released and instantly bound to your target account. Your team celebrates your new prestige digital identity."
+        step: "04",
+        title: "Live Swap on Your Profile",
+        duration: "Day 7",
+        description:
+          "The username is released and linked directly to your official account without interrupting your followers or content."
       }
     ],
     clientStats: [
-      { label: "Usernames Claimed", value: "410+", detail: "Rare & exact-match handles" },
-      { label: "Platforms Supported", value: "4 Major", detail: "Instagram, X, TikTok, YouTube" },
-      { label: "Average Cycle", value: "7 - 14 Days", detail: "Enterprise portal turnaround" },
-      { label: "Safe Claiming", value: "100%", detail: "Legitimate transfer procedures" }
+      { label: "Handles Secured", value: "410+", detail: "Exact-match & short brand names" },
+      { label: "Platforms Covered", value: "4 Major", detail: "Instagram, X, TikTok, YouTube" },
+      { label: "Typical Timeline", value: "1 Week", detail: "End-to-end claim process" },
+      { label: "Follower Retention", value: "100%", detail: "Swapped onto your live page" }
     ],
     specificFaqs: [
       {
-        q: "What usernames can be claimed?",
-        a: "We can claim usernames that have been inactive for an extended period (typically 18 to 24+ months without public posts or activity) and that do not hold active trademark shields or verified badges."
+        q: "Which usernames qualify to be claimed?",
+        a: "Handles that have shown no public activity for roughly two or more years and are not actively held by a verified or trademarked owner."
       },
       {
-        q: "Do I need a trademark to claim a username?",
-        a: "Having a trademark significantly speeds up the claim and increases success rate, but it is not strictly required. We have secured hundreds of handles through direct partner inactivity claims without prior trademarks."
+        q: "Do I need a registered trademark first?",
+        a: "A trademark makes the process faster and gives you the strongest footing, though many inactive handles can still be claimed with standard business ownership proof."
       },
       {
-        q: "Can you claim active accounts?",
-        a: "No. We strictly adhere to platform policies and cannot seize active, verified, or actively maintained accounts."
+        q: "Can you take a username from an active person?",
+        a: "No. We follow platform rules strictly and only claim dormant, abandoned accounts."
       }
     ],
-    guaranteeText: "Transparent feasibility evaluation: If a handle cannot be claimed due to recent activity, we inform you upfront within 24 hours.",
-    whatsappPreset: "Hello Notorious Digital Media, I would like to claim an inactive username for my brand. Here is the handle I want: "
+    guaranteeText:
+      "Clear upfront check: if a handle is active or ineligible, we'll let you know within 24 hours before you commit.",
+    whatsappPreset:
+      "Hi Notorious Digital Media, I'd like to check whether an inactive username is available to claim for my brand: "
   },
 
   "meta-verify": {
     id: "meta-verify",
-    heroHeadline: "Secure the Blue Checkmark: Official Verification Guidance",
-    heroSubheadline: "The verified blue badge is the ultimate seal of public interest, trust, and authenticity on Instagram and Facebook. We build your press dossier, optimize your digital footprint, and submit your application through guaranteed partner review channels.",
-    urgentHook: "Fake profiles, impersonators, and phishing clones damage your reputation. The blue checkmark protects your identity and proves you are the authentic source.",
-    conversionPunch: "Verified accounts enjoy up to 3x higher direct message response rates, top-of-comment placement, and enhanced algorithmic trust.",
+    heroHeadline: "Earn the Official Blue Checkmark on Instagram & Facebook",
+    heroSubheadline:
+      "A verified badge shows visitors, partners, and press that they've found the real you. We review your profile, organize your independent news coverage, and submit your application through partner review channels.",
+    urgentHook:
+      "Copycat accounts and fake pages confuse customers and hurt trust. Official verification makes your authentic profile impossible to mistake.",
+    conversionPunch:
+      "Stand out in search results, comments, and direct messages with genuine, press-backed verification.",
     deliverables: [
-      "Complete notability dossier curation tailored to Meta's public figure guidelines",
-      "Editorial press link curation & PR alignment to satisfy notability criteria",
-      "Profile SEO overhaul (Bio, external link structure, category selection)",
-      "Direct portal submission through authorized agency partner desks",
-      "Immediate re-appeal coordination if ever challenged"
+      "Full pre-audit of your profile and existing news articles",
+      "Guidance on any missing press coverage needed to qualify",
+      "Profile bio, category, and link polish to match review guidelines",
+      "Submission through authorized agency partner channels",
+      "Clear follow-up if reviewers ask for additional confirmation"
     ],
     detailedBenefits: [
       {
-        title: "Dominant Comment & DM Priority",
-        description: "Verified profiles automatically float to the top of comment sections on high-traffic posts and land directly in the primary inbox of executives and creators.",
-        impactTag: "Top Priority Visibility",
+        title: "Stand Out in Comments & DMs",
+        description:
+          "Verified accounts immediately draw attention in busy comment threads and receive higher reply rates when reaching out to partners, press, or clients.",
+        impactTag: "Higher response rates",
         iconType: "Sparkles"
       },
       {
-        title: "Impersonation Immunity",
-        description: "Scammers frequently duplicate profiles of founders and coaches. The official blue checkmark alerts your customers instantly to the one true account.",
-        impactTag: "Client Trust Defense",
+        title: "Defend Against Impersonators",
+        description:
+          "Give followers and buyers an instant way to tell your genuine account apart from scam pages or lookalike profiles.",
+        impactTag: "Identity protection",
         iconType: "ShieldCheck"
       },
       {
-        title: "Elevated Brand Partnership Rates",
-        description: "Verified influencers, creators, and agency owners command between 2x and 5x higher sponsorship and consulting fees due to established public stature.",
-        impactTag: "Monetization Multiplier",
+        title: "Stronger Partnership Leverage",
+        description:
+          "Founders, executives, and creators with verified profiles consistently close brand deals, speaking invitations, and press requests faster.",
+        impactTag: "Higher trust",
         iconType: "TrendingUp"
       },
       {
-        title: "Algorithm Favorability & Reach",
-        description: "Verified accounts receive higher trust scores in recommendation engines, helping reels and explore placements reach genuine prospective clients.",
-        impactTag: "Organic Reach Surge",
+        title: "No Monthly Subscription Lock-In",
+        description:
+          "Unlike paid monthly badges that restrict brand names, legacy public-interest verification stays tied to your real press notability.",
+        impactTag: "Permanent badge",
         iconType: "Award"
       }
     ],
     processSteps: [
       {
-        step: "Phase 1",
-        title: "Eligibility & Media Footprint Audit",
+        step: "01",
+        title: "Profile & Press Audit",
         duration: "Day 1",
-        description: "We evaluate your current press coverage, Google Knowledge Graph presence, and identify any missing notability criteria."
+        description:
+          "We check your current articles, Google results, and account history to make sure you meet Meta's verification criteria."
       },
       {
-        step: "Phase 2",
-        title: "Profile Optimization & Identity Package",
+        step: "02",
+        title: "Profile & Document Prep",
         duration: "Day 2",
-        description: "We re-align your bio, category tags, link anchors, and submit national ID credentials according to Meta's strict formatting standards."
+        description:
+          "We tidy up your bio, category, and supporting links so everything matches the exact details in your press coverage."
       },
       {
-        step: "Phase 3",
+        step: "03",
         title: "Partner Channel Submission",
-        duration: "Days 3 - 4",
-        description: "Your comprehensive verification application is dispatched directly to senior partner review teams."
+        duration: "Days 3–4",
+        description:
+          "We submit your complete press file and identity verification through our partner channel."
       },
       {
-        step: "Phase 4",
-        title: "Badge Approval & Celebration",
+        step: "04",
+        title: "Approval & Live Badge",
         duration: "Day 5",
-        description: "The coveted blue checkmark appears beside your name across Instagram and Facebook."
+        description:
+          "Once approved, the blue checkmark goes live beside your name across your verified profile."
       }
     ],
     clientStats: [
-      { label: "Verified Accounts", value: "290+", detail: "Executives, artists, & founders" },
-      { label: "Approval Rate", value: "98.2%", detail: "For audited & qualified files" },
-      { label: "Decision Window", value: "2 - 5 Days", detail: "Direct agency portal speed" },
-      { label: "Badge Durability", value: "100%", detail: "Permanent legitimate badge" }
+      { label: "Verified Clients", value: "290+", detail: "Founders, artists, and brands" },
+      { label: "Approval Rate", value: "98.2%", detail: "For pre-qualified profiles" },
+      { label: "Review Time", value: "2–5 Days", detail: "Typical decision window" },
+      { label: "Badge Type", value: "Legacy", detail: "Press-backed, no monthly fee" }
     ],
     specificFaqs: [
       {
-        q: "What is the difference between this and Meta Verified subscription?",
-        a: "Meta Verified subscription is a paid monthly subscription that requires your legal name and shows a basic badge. Our service secures legacy public-interest verification based on authentic press notability, allowing you to use your business brand name without monthly subscription handcuffs."
+        q: "How is this different from paying for Meta Verified every month?",
+        a: "Meta's monthly subscription requires using your personal legal name and stops the moment you cancel. Legacy verification is earned through genuine press coverage, works for brand and public figure names, and carries no monthly fee."
       },
       {
-        q: "What if I don't have news articles yet?",
-        a: "We pair verification applications with our Press & Media PR package to place articles in authoritative news publications first, building the required proof of notability."
+        q: "What if I don't have press articles yet?",
+        a: "We can pair your verification plan with our Press & Media Coverage service to publish the independent articles you need first."
       }
     ],
-    guaranteeText: "Clear Pre-Qualification: We only submit your dossier once our compliance team confirms you meet 100% of Meta's public figure criteria.",
-    whatsappPreset: "Hello Notorious Digital Media, I want to get verified on Instagram/Facebook with an official blue checkmark. Please audit my profile."
+    guaranteeText:
+      "Clear pre-qualification: we only submit your application once our review confirms your press footprint meets Meta's requirements.",
+    whatsappPreset:
+      "Hi Notorious Digital Media, I'd like to check if my Instagram or Facebook profile qualifies for official verification."
   },
 
   "news-pr": {
     id: "news-pr",
-    heroHeadline: "Get Featured on Tier-1 News Outlets",
-    heroSubheadline: "Guaranteed high-authority press placements that elevate your Google ranking, build undisputed credibility, and fulfill the strict notability prerequisites for Wikipedia and social media verification.",
-    urgentHook: "Prospective buyers and investors Google your name before doing business. What does the first page of Google say about you right now?",
-    conversionPunch: "A single feature in an authoritative publication provides permanent digital proof of your leadership and delivers high-DA backlinks forever.",
+    heroHeadline: "Get Featured in Respected Business & News Outlets",
+    heroSubheadline:
+      "Traditional PR retainers charge thousands every month without promising a single article. We write your story, share it for your approval, and place it in trusted publications—guaranteed.",
+    urgentHook:
+      "Before someone hires you, invests in you, or invites you on stage, they Google your name. Strong press coverage shapes that first impression immediately.",
+    conversionPunch:
+      "Permanent editorial features that build instant buyer confidence and lay the groundwork for Wikipedia and social verification.",
     deliverables: [
-      "Guaranteed publishing on top-tier global news networks (Forbes, Bloomberg, TechCrunch, Business Insider)",
-      "High-authority editorial articles crafted by seasoned investigative and financial journalists",
-      "Permanent do-follow and contextual backlinks that rocket your website's search ranking",
-      "Full syndication across major digital news wires (AP News, Yahoo Finance, MarketWatch)",
-      "Social proof badge kit ('As Featured In...') for your website and landing pages"
+      "Guaranteed placement in agreed business, tech, or national publications",
+      "Original articles written by experienced editors—with your approval before publishing",
+      "Permanent published links that stay indexed on Google",
+      "Optional wide distribution across major financial and news networks",
+      "Clean publication logos you can proudly display on your website"
     ],
     detailedBenefits: [
       {
-        title: "Instant 'As Seen On' Credibility",
-        description: "Place the logos of Forbes, Bloomberg, and Reuters directly on your website hero section. Studies show this boosts landing page conversion rates by up to 48%.",
-        impactTag: "+48% Conversion Lift",
+        title: "Immediate 'As Featured In' Credibility",
+        description:
+          "Showcasing real coverage from respected publications on your website and pitch decks helps turn cautious visitors into confident inquiries.",
+        impactTag: "Higher conversion",
         iconType: "Sparkles"
       },
       {
-        title: "Permanent SEO Backlinks from High-DA Sites",
-        description: "Articles published on Domain Authority 90+ news portals pass powerful link equity to your domain, pushing your main website into the top positions on Google.",
-        impactTag: "Top Google Search Rank",
+        title: "Lasting Search Visibility",
+        description:
+          "Articles on authoritative news sites rank quickly on page one of Google and pass valuable SEO strength back to your own website.",
+        impactTag: "Stronger SEO",
         iconType: "TrendingUp"
       },
       {
-        title: "Foundation for Wikipedia & Verification",
-        description: "You cannot get a Wikipedia page or legacy blue checkmark without independent press coverage. Our PR packages provide the exact citations required.",
-        impactTag: "Unlock All Other Portals",
+        title: "Opens the Door to Wikipedia & Verification",
+        description:
+          "Both Wikipedia editors and social media verification desks require third-party news references. Our placements give you the exact foundation needed.",
+        impactTag: "Required proof",
         iconType: "Award"
       },
       {
-        title: "Control Your Search Results Reputation",
-        description: "Flood page one of Google with prestigious, positive editorial coverage about your career and brand, pushing outdated or negative mentions off the first page.",
-        impactTag: "Reputation Dominance",
+        title: "Own Your First Page on Google",
+        description:
+          "Fill page one of search results with accurate, positive stories about your work instead of leaving it to outdated profiles or competitors.",
+        impactTag: "Search control",
         iconType: "ShieldCheck"
       }
     ],
     processSteps: [
       {
-        step: "Phase 1",
-        title: "Angle & Narrative Architecture",
-        duration: "Days 1 - 3",
-        description: "Our senior PR strategists interview you to uncover compelling story hooks, industry insights, and notable company achievements."
+        step: "01",
+        title: "Story Angle & Interview",
+        duration: "Days 1–2",
+        description:
+          "We talk through your goals, company milestones, and point of view to choose the strongest angles for your target outlets."
       },
       {
-        step: "Phase 2",
-        title: "Journalistic Writing & Editorial Review",
-        duration: "Days 4 - 8",
-        description: "Experienced writers draft magazine-style features tailored precisely to the editorial guidelines of target publications."
+        step: "02",
+        title: "Writing & Your Approval",
+        duration: "Days 3–5",
+        description:
+          "Our writers craft a readable, publication-ready feature and send the full draft to you for edits and sign-off."
       },
       {
-        step: "Phase 3",
-        title: "Direct Placement & Editorial Approval",
-        duration: "Days 9 - 16",
-        description: "The feature is placed with our network of partner editors, verified, and officially scheduled for publication."
+        step: "03",
+        title: "Editorial Placement",
+        duration: "Days 6–12",
+        description:
+          "We coordinate directly with partner editors to schedule and finalize your feature."
       },
       {
-        step: "Phase 4",
-        title: "Publication, Syndication & Live Links",
-        duration: "Day 18 - 20",
-        description: "Your article goes live! You receive live links, syndication proofs, and high-resolution publication logos for your brand assets."
+        step: "04",
+        title: "Live Links & Brand Kit",
+        duration: "Days 12–14",
+        description:
+          "Your story publishes live. We send you direct links, index checks, and clean media logos for your site."
       }
     ],
     clientStats: [
-      { label: "Articles Published", value: "1,200+", detail: "Across Tier-1 and Tier-2 media" },
-      { label: "Media Network", value: "350+ Outlets", detail: "Global business & tech portals" },
-      { label: "Placement Guarantee", value: "100%", detail: "Guaranteed publication contracts" },
-      { label: "Syndication Reach", value: "10M+ Readers", detail: "Combined monthly readership" }
+      { label: "Articles Published", value: "1,200+", detail: "Business, tech, and national press" },
+      { label: "Partner Outlets", value: "350+", detail: "Vetted global publications" },
+      { label: "Placement Promise", value: "100%", detail: "Published as agreed or refunded" },
+      { label: "Draft Approval", value: "Always", detail: "Nothing publishes without your yes" }
     ],
     specificFaqs: [
       {
-        q: "Are these placements guaranteed?",
-        a: "Yes! Unlike traditional PR agencies that bill large monthly retainers with no guarantee of coverage, our agency works on guaranteed placement contracts. If we accept your story, we guarantee it will be published or you receive a full refund."
+        q: "Are placements actually guaranteed?",
+        a: "Yes. Unlike retainer PR firms that only promise outreach, we agree on exact publications upfront. If an agreed placement does not go live, you receive a full refund."
       },
       {
-        q: "Do I get to approve the article before it goes live?",
-        a: "Always. You have 100% editorial review and sign-off on the written copy, quotes, and bio details before submission."
+        q: "Can I review the article before it is published?",
+        a: "Always. You review and approve every word, quote, and link before anything is sent to the editor."
       },
       {
-        q: "Do these articles stay up permanently?",
-        a: "Yes. All our media features are permanent editorial publications archived in the publication's official index."
+        q: "Do the articles stay online permanently?",
+        a: "Yes. Features remain permanently archived in the publication's online catalog and indexed on Google."
       }
     ],
-    guaranteeText: "100% Placement Guarantee: We deliver the exact media publication agreed upon or you are fully refunded.",
-    whatsappPreset: "Hello Notorious Digital Media, I want to get featured on major news platforms (Forbes, Bloomberg, etc.) to boost my brand and PR footprint."
+    guaranteeText:
+      "100% Placement Guarantee: we publish in the exact outlets agreed upon, or we refund you in full.",
+    whatsappPreset:
+      "Hi Notorious Digital Media, I'd like to see your current list of press publications and packages."
   },
+
   "web-development": {
     id: "web-development",
-    heroHeadline: "Bespoke Web Development & High-Conversion Digital Infrastructure",
-    heroSubheadline: "Command instant authority online with precision-engineered web portals, corporate platforms, and conversion funnels built with modern stacks (React, Next.js, Tailwind). Optimized for lightning speed, technical SEO, and seamless lead acquisition.",
-    urgentHook: "75% of consumers judge a company's credibility and executive pedigree based solely on their website design and responsiveness.",
-    conversionPunch: "A slow, outdated website actively burns high-ticket clients. Our web engineering turns casual visitors into booked retainers.",
+    heroHeadline: "Clean, Fast Websites Built to Win Clients",
+    heroSubheadline:
+      "Your website is your strongest salesperson. We design and build crisp, mobile-ready sites and client portals using modern web technology—fast to load, clear to read, and structured to convert visitors into real inquiries.",
+    urgentHook:
+      "Most buyers decide whether they trust a business within seconds of opening its website. A slow or dated design quietly costs you deals you never hear about.",
+    conversionPunch:
+      "Get a sharp, responsive site tailored to your brand—engineered for speed, clear storytelling, and effortless mobile browsing.",
     deliverables: [
-      "Custom responsive UI/UX design crafted with mobile-first precision",
-      "Modern full-stack engineering (React, Next.js, Node.js, Tailwind CSS)",
-      "Technical SEO foundation (JSON-LD schema, OpenGraph tags, sitemap & metadata)",
-      "Interactive consultation workflows, client portals & automated quotation flows",
-      "SSL security hardening, HTTPS encryption, domain DNS setup & Cloud CDN deployment",
-      "Post-launch technical support, maintenance & speed optimization"
+      "Custom visual design tailored to your brand—never a recycled template",
+      "Modern React and Next.js build for fast loading on phones and desktops",
+      "Clean on-page SEO, social preview cards, sitemap, and structured data",
+      "Built-in inquiry, quote, or booking flows connected to email or WhatsApp",
+      "Custom domain connection, HTTPS security, and fast global hosting setup",
+      "Post-launch support and full ownership of your code"
     ],
     detailedBenefits: [
       {
-        title: "Bespoke Modern Architecture",
-        description: "Zero generic cookie-cutter WordPress bloat. We engineer clean, modular, ultra-responsive web applications that load in under 1 second.",
-        impactTag: "< 1s Global Load Speeds",
+        title: "Fast on Every Screen",
+        description:
+          "No bloated page builders or heavy plugins. We write clean, modern code so pages open almost instantly on both mobile data and desktop.",
+        impactTag: "Under 1s load time",
         iconType: "Cpu"
       },
       {
-        title: "Conversion-Engineered UX",
-        description: "Every layout, CTA, and interactive tool is strategically mapped to direct high-intent prospects straight into your WhatsApp or email inbox.",
-        impactTag: "+320% Lead Conversion",
+        title: "Designed Around Real Inquiries",
+        description:
+          "Clear headlines, logical page flow, and focused buttons guide visitors straight to booking a call, requesting a quote, or messaging your team.",
+        impactTag: "Built to convert",
         iconType: "TrendingUp"
       },
       {
-        title: "Comprehensive Technical SEO & Schema",
-        description: "Built with Google-first semantic markup, OpenGraph social sharing preview cards, JSON-LD structured schemas, and full Google Lighthouse optimization.",
-        impactTag: "100 Lighthouse Performance",
+        title: "Ready for Google From Day One",
+        description:
+          "Every page ships with clean headings, structured schema, fast Core Web Vitals, and crisp link previews whenever your URL is shared.",
+        impactTag: "Strong SEO foundation",
         iconType: "Globe"
       },
       {
-        title: "Enterprise Security & Global CDN",
-        description: "Hardened against DDoS, malicious scraping, and downtime with Cloudflare CDN routing, SSL certification, and zero-vulnerability frameworks.",
-        impactTag: "99.99% Uptime SLA",
+        title: "Reliable Security & 100% Ownership",
+        description:
+          "Protected with HTTPS, modern hosting, and clean code—and once launched, you own 100% of the website, domain, and source files.",
+        impactTag: "You own everything",
         iconType: "ShieldCheck"
       }
     ],
     processSteps: [
       {
-        step: "Phase 1",
-        title: "Architecture & Wireframe Blueprint",
-        duration: "Days 1 - 3",
-        description: "We map your brand narrative, target audience profile, required interactive flows, and conversion goals into visual wireframes."
+        step: "01",
+        title: "Discovery & Page Plan",
+        duration: "Days 1–3",
+        description:
+          "We clarify your audience, services, and goals, then map out a clean page structure and wireframes."
       },
       {
-        step: "Phase 2",
-        title: "Bespoke UI/UX Design & Prototyping",
-        duration: "Days 4 - 8",
-        description: "Crafting modern, high-contrast dark/light visuals with refined typography, custom 3D iconography, and fluid layout motion."
+        step: "02",
+        title: "Visual Design & Copy",
+        duration: "Days 4–8",
+        description:
+          "We craft your typography, color palette, layout, and clear human copy so every section feels intentional and polished."
       },
       {
-        step: "Phase 3",
-        title: "Full-Stack Code Development",
-        duration: "Days 9 - 18",
-        description: "Developing clean, type-safe code with responsive layouts, interactive tools, quote engines, and API integrations."
+        step: "03",
+        title: "Responsive Development",
+        duration: "Days 9–18",
+        description:
+          "We build the full site in clean React and TypeScript with smooth animations, forms, and mobile responsiveness."
       },
       {
-        step: "Phase 4",
-        title: "Speed Optimization, SEO & Deployment",
-        duration: "Days 19 - 21",
-        description: "Running rigorous cross-device audits, configuring domain DNS, SSL security, XML sitemaps, and handing over full source code."
+        step: "04",
+        title: "Testing, SEO & Launch",
+        duration: "Days 19–21",
+        description:
+          "We test across phones and browsers, connect your domain and SSL certificate, verify search indexing, and hand over full access."
       }
     ],
     clientStats: [
-      { label: "Platforms Delivered", value: "85+", detail: "Agencies, SaaS, & luxury brands" },
-      { label: "Lighthouse Score", value: "98/100", detail: "Industry-leading performance" },
-      { label: "Average Delivery", value: "2 - 3 Weeks", detail: "Rapid agile development" },
-      { label: "Mobile Optimization", value: "100%", detail: "Flawless on all screen sizes" }
+      { label: "Sites Launched", value: "85+", detail: "Agencies, founders, and brands" },
+      { label: "Speed Score", value: "98/100", detail: "Average Lighthouse performance" },
+      { label: "Delivery Time", value: "2–3 Weeks", detail: "From kickoff to live launch" },
+      { label: "Ownership", value: "100%", detail: "Full code & domain handover" }
     ],
     specificFaqs: [
       {
-        q: "What tech stack do you use for web development?",
-        a: "We specialize in modern frontend and full-stack technologies including React, Next.js, TypeScript, Tailwind CSS, and Node.js. For clients who require custom CMS capabilities or static generation, we implement headless architectures with zero security bloat."
+        q: "What technology do you build websites with?",
+        a: "We build with modern React, Next.js, TypeScript, and Tailwind CSS so your site stays fast, secure, and easy to extend without heavy WordPress plugin issues."
       },
       {
-        q: "Do you provide hosting and domain setup?",
-        a: "Yes! We handle the entire deployment pipeline—connecting your custom domain, configuring SSL/HTTPS encryption, setting up Cloudflare CDN, and ensuring optimal server routing."
+        q: "Do you handle domain connection and hosting?",
+        a: "Yes. We connect your custom domain, set up HTTPS security, configure your sitemap, and make sure everything runs smoothly live."
       },
       {
-        q: "Will my website look great on phones and tablets?",
-        a: "Every project is developed with a strict mobile-first methodology. Your website will be fully responsive, pixel-perfect, and ultra-smooth across iPhones, Androids, iPads, and high-resolution desktop monitors."
+        q: "Will my site work cleanly on phones and tablets?",
+        a: "Yes. Every section, button, menu, and form is tested on mobile screens first so it feels natural on iOS, Android, tablets, and large monitors."
       },
       {
-        q: "Do I own 100% of the code and website assets?",
-        a: "Absolutely. Once the project is completed, all intellectual property, source code, design files, and deployment accounts belong 100% to you."
+        q: "Do I own the website once it's finished?",
+        a: "Completely. All source code, design files, and deployment accounts belong 100% to you."
       }
     ],
-    guaranteeText: "100% Satisfaction Guarantee: We provide revision cycles until your web portal matches your exact specifications and brand standards.",
-    whatsappPreset: "Hello Notorious Digital Media, I want to discuss building a modern website / web application for my brand. Please share your portfolio and pricing."
+    guaranteeText:
+      "Clear revision rounds included until the design, copy, and mobile experience match your expectations.",
+    whatsappPreset:
+      "Hi Notorious Digital Media, I'd like to discuss building or upgrading a website for my business."
   }
 };

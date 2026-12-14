@@ -15,22 +15,18 @@ export default function ThemeToggle({ className = "", showLabel = false }: Theme
     <button
       type="button"
       onClick={toggleTheme}
-      className={`relative inline-flex items-center justify-center p-2 rounded-xl border transition-all duration-200 ${
-        isDark
-          ? "bg-zinc-900/90 border-zinc-800 text-amber-300 hover:text-amber-200 hover:bg-zinc-800 hover:border-zinc-700 shadow-sm"
-          : "bg-gradient-to-r from-indigo-50 to-sky-50 border-indigo-200/80 text-indigo-600 hover:text-indigo-700 hover:border-indigo-300 shadow-[0_2px_8px_rgba(99,102,241,0.12)]"
-      } ${className}`}
-      title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-      aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+      className={`inline-flex items-center justify-center h-10 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-white transition-colors duration-150 cursor-pointer shrink-0 ${className}`}
+      title={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
     >
-      <span className="sr-only">Toggle theme</span>
+      <span className="sr-only">Toggle color theme</span>
       {isDark ? (
-        <Sun className="w-4 h-4 transition-transform hover:rotate-45" />
+        <Sun className="w-4 h-4 text-amber-400" />
       ) : (
-        <Moon className="w-4 h-4 transition-transform hover:-rotate-12" />
+        <Moon className="w-4 h-4 text-slate-700" />
       )}
       {showLabel && (
-        <span className="ml-2 text-xs font-semibold font-display">
+        <span className="ml-2 text-xs font-medium whitespace-nowrap">
           {isDark ? "Light" : "Dark"}
         </span>
       )}

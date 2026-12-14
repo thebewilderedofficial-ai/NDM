@@ -4,112 +4,123 @@ export const SERVICES_DATA: Service[] = [
   {
     id: "wikipedia",
     title: "Wikipedia Page Creation",
-    tagline: "Publish your biographical or brand presence on Wikipedia",
-    description: "We write and publish professional Wikipedia articles for brands, business owners, and creators. We verify your links and help you trigger a Google Knowledge Panel on web search.",
+    tagline: "Publish and protect your official Wikipedia page",
+    description:
+      "We research, write, and submit neutral Wikipedia articles for founders, public figures, and companies—and look after existing pages so they stay accurate and live.",
     benefits: [
-      "Helps you get a Google Knowledge Panel",
-      "Gives your brand high search ranking on Google",
-      "Written clearly to meet Wikipedia standards",
-      "Safe and monitored page draft submission"
+      "Helps trigger an official Google Knowledge Panel",
+      "Written in clear, neutral encyclopedic language",
+      "Full source review before a single word is drafted",
+      "Includes round-the-clock protection for live pages"
     ],
-    badge: "Knowledge Authority",
+    badge: "Wikipedia & Search",
     iconName: "Globe",
     featured: true,
     difficulty: "Custom Scope",
-    avgTimeline: "4 - 8 Weeks",
-    startingPrice: "Contact Us for Quote",
-    gradient: "from-blue-600 via-indigo-600 to-violet-700",
-    glowColor: "rgba(99, 102, 241, 0.45)",
+    avgTimeline: "1–2 Weeks",
+    startingPrice: "Custom Quote",
+    gradient: "from-blue-600 to-blue-500",
+    glowColor: "rgba(37, 99, 235, 0.16)",
     fields: [
       {
         name: "brandName",
-        label: "Your Name or Brand Name",
-        placeholder: "e.g., John Smith, Acme Agency",
+        label: "Your Name or Company Name",
+        placeholder: "e.g., Jordan Patel, Northstar Studio",
         type: "text"
       },
       {
         name: "industry",
-        label: "Your Business or Field",
-        placeholder: "e.g., Software, real estate, arts",
+        label: "Industry or Field",
+        placeholder: "e.g., Software, Real Estate, Music, Finance",
         type: "text"
       },
       {
         name: "sourcesCount",
-        label: "How many news articles are written about you?",
-        placeholder: "Select...",
+        label: "Independent news articles published about you",
+        placeholder: "Select an option",
         type: "select",
-        options: ["None yet", "1 to 3 news articles", "4 to 8 news articles", "More than 8 articles"]
+        options: [
+          "None yet",
+          "1 to 3 news articles",
+          "4 to 8 news articles",
+          "More than 8 news articles"
+        ]
       },
       {
         name: "hasTrademark",
-        label: "Do you own a registered trademark?",
-        placeholder: "Select...",
+        label: "Do you hold a registered trademark?",
+        placeholder: "Select an option",
         type: "select",
-        options: ["Yes, I have a registered brand trademark", "Trademark is pending or filed", "No trademark"]
+        options: [
+          "Yes, registered trademark",
+          "Application pending",
+          "No trademark yet"
+        ]
       },
       {
         name: "briefOutline",
-        label: "Major achievements or history",
-        placeholder: "Briefly explain what makes your brand or yourself notable...",
+        label: "Key milestones or background",
+        placeholder: "Share your background, notable work, or existing Wikipedia page link if you need maintenance...",
         type: "textarea"
       }
     ]
   },
   {
     id: "instagram-unban",
-    title: "Instagram Unban & Recovery",
-    tagline: "Get your disabled or banned accounts back",
-    description: "We help you recover banned, disabled, or locked social media accounts. We guide you through the process step-by-step and help bypass automatic appeals.",
+    title: "Instagram Account Recovery",
+    tagline: "Restore banned, disabled, or locked accounts",
+    description:
+      "We route your recovery case directly to human reviewers at Meta so you don't get stuck in automated appeal loops, backed by our 100% account recovery rate on accepted cases.",
     benefits: [
-      "Help with disabled and locked pages",
-      "Very high success rate for businesses",
-      "Protection from false copyright claims",
-      "No payment requested unless we succeed"
+      "Direct human review instead of automated appeal forms",
+      "100% account recovery rate across accepted cases",
+      "Resolves false copyright, impersonation, and policy locks",
+      "Full restoration of followers, posts, messages, and ad access"
     ],
     badge: "Account Recovery",
     iconName: "ShieldCheck",
     featured: true,
-    difficulty: "High Success",
-    avgTimeline: "3 - 7 Days",
-    startingPrice: "Pay on Success",
-    gradient: "from-pink-600 via-rose-500 to-amber-500",
-    glowColor: "rgba(244, 63, 94, 0.45)",
+    difficulty: "100% Recovery Rate",
+    avgTimeline: "1 Week",
+    startingPrice: "Custom Quote",
+    gradient: "from-rose-600 to-rose-500",
+    glowColor: "rgba(225, 29, 72, 0.14)",
     fields: [
       {
         name: "username",
         label: "Instagram Username",
-        placeholder: "e.g., @john_smith",
+        placeholder: "e.g., @yourbrand",
         type: "text"
       },
       {
         name: "followers",
-        label: "Follower Count",
-        placeholder: "e.g., 10,000",
+        label: "Approximate Follower Count",
+        placeholder: "e.g., 45,000",
         type: "text"
       },
       {
         name: "banReason",
-        label: "Why was the account banned?",
-        placeholder: "Select...",
+        label: "Reason shown for the suspension",
+        placeholder: "Select an option",
         type: "select",
         options: [
-          "Copyright or brand violation",
-          "Impersonation issues",
-          "Terms and rules violations",
-          "Rules on engagement",
-          "Banned for no clear reason"
+          "Copyright or trademark notice",
+          "Impersonation notice",
+          "Community guidelines or terms notice",
+          "Unusual activity or engagement notice",
+          "Disabled without a clear reason"
         ]
       },
       {
         name: "dateBanned",
-        label: "When was it banned?",
-        placeholder: "e.g., 2 weeks ago",
+        label: "When was the account disabled?",
+        placeholder: "e.g., 5 days ago",
         type: "text"
       },
       {
         name: "history",
-        label: "Previous Appeals",
-        placeholder: "Have you submitted an appeal or hired anyone else? Please explain...",
+        label: "Any previous appeals?",
+        placeholder: "Let us know if you already appealed in the app or worked with another agency...",
         type: "textarea"
       }
     ]
@@ -117,195 +128,203 @@ export const SERVICES_DATA: Service[] = [
   {
     id: "username-claim",
     title: "Username Claims",
-    tagline: "Claim inactive and dead usernames for your brand",
-    description: "Get inactive, locked, or dead usernames on Instagram, Twitter, TikTok, or YouTube transferred directly to your business profile.",
+    tagline: "Secure inactive handles that match your brand",
+    description:
+      "Replace clunky handles with your exact brand name. We transfer long-inactive usernames on Instagram, X, TikTok, and YouTube directly to your existing account.",
     benefits: [
-      "Claim short or high-value usernames",
-      "Protect your brand name from inactive pages",
-      "Simple and secure claiming process",
-      "Safe setup with direct brand support"
+      "Keep all your current followers, posts, and messages",
+      "Stop losing customers to abandoned lookalike pages",
+      "Available for Instagram, X, TikTok, and YouTube",
+      "Fast upfront check before you commit"
     ],
-    badge: "Username Claim",
-    iconName: "Sparkles",
+    badge: "Brand Handles",
+    iconName: "AtSign",
     featured: true,
     difficulty: "High Success",
-    avgTimeline: "7 - 14 Days",
+    avgTimeline: "1 Week",
     startingPrice: "Custom Quote",
-    gradient: "from-teal-500 via-cyan-500 to-blue-600",
-    glowColor: "rgba(6, 182, 212, 0.45)",
+    gradient: "from-sky-600 to-cyan-600",
+    glowColor: "rgba(2, 132, 199, 0.14)",
     fields: [
       {
         name: "desiredUsername",
-        label: "The Username You Want",
-        placeholder: "e.g., Acme (without the @)",
+        label: "Username You Want",
+        placeholder: "e.g., northstar (without the @)",
         type: "text"
       },
       {
         name: "platform",
-        label: "Which App / Platform?",
-        placeholder: "Select...",
+        label: "Platform",
+        placeholder: "Select a platform",
         type: "select",
-        options: ["Instagram", "Twitter / X", "TikTok", "YouTube Handle"]
+        options: ["Instagram", "X (Twitter)", "TikTok", "YouTube"]
       },
       {
         name: "trademarkStatus",
-        label: "Do you own a trademark for this name?",
-        placeholder: "Select...",
+        label: "Trademark Status",
+        placeholder: "Select an option",
         type: "select",
         options: [
           "Yes, I own a registered trademark",
-          "Trademark filed and pending",
+          "Trademark application is pending",
           "No registered trademark"
         ]
       },
       {
         name: "aboutClaim",
-        label: "Current state of the targeted account",
-        placeholder: "e.g., Has 0 posts, inactive since 2019, 0 followers...",
+        label: "Notes on the target handle",
+        placeholder: "e.g., 0 posts, no activity since 2019, blank profile picture...",
         type: "textarea"
       }
     ]
   },
   {
     id: "meta-verify",
-    title: "Social Verification Advice",
-    tagline: "Get verified on Instagram and Facebook",
-    description: "We help you style your profile, fix documentation, and coordinate articles to submit a successful application for the blue checkmark.",
+    title: "Social Verification",
+    tagline: "Earn the official blue checkmark on Instagram and Facebook",
+    description:
+      "We prepare your public profile, organize your press links, and submit a complete application through partner review channels for permanent verification.",
     benefits: [
-      "Organize profile links for high success",
-      "Guide you on required media articles",
-      "Submitted through Media Portal",
-      "Continuous audit to protect your badge"
+      "Complete profile cleanup and press review before submission",
+      "Submitted through direct agency partner channels",
+      "Protects your audience from impersonators and fake pages",
+      "No monthly subscription required for legacy verification"
     ],
-    badge: "Blue Checkmark",
+    badge: "Verification",
     iconName: "BadgeCheck",
     featured: false,
     difficulty: "Guaranteed",
-    avgTimeline: "2 - 5 Days",
-    startingPrice: "Consultation Form",
-    gradient: "from-indigo-500 via-sky-500 to-emerald-500",
-    glowColor: "rgba(56, 189, 248, 0.45)",
+    avgTimeline: "2–5 Days",
+    startingPrice: "Custom Quote",
+    gradient: "from-blue-600 to-sky-500",
+    glowColor: "rgba(14, 165, 233, 0.14)",
     fields: [
       {
         name: "handle",
-        label: "Target Username Handle",
-        placeholder: "e.g., @acme_official",
+        label: "Account Username",
+        placeholder: "e.g., @yourbrand",
         type: "text"
       },
       {
         name: "category",
-        label: "Profile Type",
-        placeholder: "Select...",
+        label: "Account Type",
+        placeholder: "Select an option",
         type: "select",
-        options: ["Public Figure or influencer", "Company, Startup or Tech Brand", "Artist, Musician or Actor", "News Website or Publisher"]
+        options: [
+          "Founder, Executive, or Public Figure",
+          "Company or Startup",
+          "Artist, Musician, or Creator",
+          "Media Outlet or Publisher"
+        ]
       },
       {
         name: "pressCount",
-        label: "Links to articles about you",
-        placeholder: "Paste up to 3 links to articles about your brand (optional)",
+        label: "Existing press links (optional)",
+        placeholder: "Paste links to up to 3 articles written about you or your company",
         type: "textarea"
       }
     ]
   },
   {
     id: "news-pr",
-    title: "Press & Media PR",
-    tagline: "Get featured on major news websites",
-    description: "Get news articles about your company published on high-ranking press networks. This increases trust, SEO rankings, and helps you get verified.",
+    title: "Press & Media Coverage",
+    tagline: "Get featured in trusted business and national publications",
+    description:
+      "Our editorial team writes your story and places it in respected news outlets—strengthening what people find when they search your name on Google.",
     benefits: [
-      "Guaranteed publishing on top news platforms",
-      "Increases customer trust and brand credibility",
-      "Better ranking for your website on Google search",
-      "Professional story writing and outreach"
+      "Guaranteed publication with full draft approval first",
+      "Permanent articles in well-known business and tech media",
+      "Builds the independent coverage needed for Wikipedia",
+      "Improves first-page search results and buyer trust"
     ],
-    badge: "Media PR",
+    badge: "Press & PR",
     iconName: "Newspaper",
     featured: false,
     difficulty: "Guaranteed",
-    avgTimeline: "10 - 20 Days",
-    startingPrice: "Sized Packages",
-    gradient: "from-slate-800 via-zinc-950 to-neutral-900",
-    glowColor: "rgba(24, 24, 27, 0.6)",
+    avgTimeline: "1–2 Weeks",
+    startingPrice: "Custom Packages",
+    gradient: "from-amber-600 to-amber-500",
+    glowColor: "rgba(217, 119, 6, 0.14)",
     fields: [
       {
         name: "storyTheme",
-        label: "Your Story or Announcement topic",
-        placeholder: "e.g., launching a new product, funding announcement, brand story...",
+        label: "What story or milestone would you like to share?",
+        placeholder: "e.g., Company launch, funding news, founder profile, industry commentary...",
         type: "textarea"
       },
       {
         name: "targetedPubs",
-        label: "Preferred News Websites",
-        placeholder: "e.g., tech blogs, business news, generalized newspapers...",
+        label: "Preferred Publications",
+        placeholder: "e.g., Business magazines, technology blogs, national news...",
         type: "text"
       },
       {
         name: "timeline",
-        label: "Preferred Publishing Timeframe",
-        placeholder: "Select...",
+        label: "Target Timeframe",
+        placeholder: "Select a timeframe",
         type: "select",
-        options: ["Urgent (within 1-2 weeks)", "Standard (3-5 weeks)", "Ongoing campaigns"]
+        options: ["Within 1–2 weeks", "Within 3–5 weeks", "Ongoing PR campaign"]
       }
     ]
   },
   {
     id: "web-development",
-    title: "Web Development & Digital Portals",
-    tagline: "High-performance websites, web apps & agency portals",
-    description: "Custom, ultra-fast web development built for founders, elite brands, and digital agencies. Designed for high conversion, robust SEO, and bespoke user experiences.",
+    title: "Custom Websites",
+    tagline: "Fast, modern websites built to win clients",
+    description:
+      "We design and build clean, responsive websites and client portals for founders and companies—engineered for fast load times, clear messaging, and strong search visibility.",
     benefits: [
-      "Custom responsive design engineered for all devices",
-      "Full SEO foundation, structured schemas & performance tuning",
-      "Interactive client portals, CRM & quotation flows",
-      "Secure hosting, HTTPS, and domain deployment support"
+      "Responsive design tailored for desktop, tablet, and phone",
+      "Clean code built for fast loading and search visibility",
+      "Custom contact, booking, and quote flows that convert",
+      "Full domain, security, and launch support included"
     ],
-    badge: "Web Solutions",
-    iconName: "Globe",
+    badge: "Web Design",
+    iconName: "Code2",
     featured: false,
     difficulty: "Custom Scope",
-    avgTimeline: "2 - 4 Weeks",
+    avgTimeline: "2–4 Weeks",
     startingPrice: "Custom Quote",
-    gradient: "from-cyan-900 via-blue-950 to-indigo-950",
-    glowColor: "rgba(6, 182, 212, 0.45)",
+    gradient: "from-emerald-600 to-teal-600",
+    glowColor: "rgba(5, 150, 105, 0.14)",
     fields: [
       {
         name: "projectType",
-        label: "Website or App Type",
-        placeholder: "Select...",
+        label: "What are you looking to build?",
+        placeholder: "Select a project type",
         type: "select",
         options: [
-          "Agency or Corporate Portfolio Website",
-          "Custom Web Application / Client Portal",
-          "High-Conversion Landing Page / Sales Funnel",
-          "E-Commerce / Brand Storefront"
+          "Company or Agency Website",
+          "Custom Web App or Client Portal",
+          "Product Launch or Sales Page",
+          "Online Storefront"
         ]
       },
       {
         name: "brandName",
-        label: "Brand or Company Name",
-        placeholder: "e.g., Acme International, John Doe Brand",
+        label: "Company or Brand Name",
+        placeholder: "e.g., Northstar Capital",
         type: "text"
       },
       {
         name: "currentWebsite",
-        label: "Existing Website Link (if redesign)",
-        placeholder: "e.g., https://yourcurrentsite.com (optional)",
+        label: "Current Website URL (if redesigning)",
+        placeholder: "e.g., https://yourcompany.com",
         type: "text"
       },
       {
         name: "requirements",
-        label: "Core Features & Specific Requirements",
-        placeholder: "Explain what functionality, integrations, or design aesthetic you need...",
+        label: "Goals and key features",
+        placeholder: "Tell us what your site needs to accomplish and any sites whose style you admire...",
         type: "textarea"
       },
       {
         name: "targetLaunch",
-        label: "Target Launch Timeline",
-        placeholder: "Select...",
+        label: "Desired Launch Window",
+        placeholder: "Select a timeline",
         type: "select",
-        options: ["Urgent (within 2 weeks)", "Standard (3 to 6 weeks)", "Flexible / Planning Phase"]
+        options: ["Within 2 weeks", "3 to 6 weeks", "Flexible / planning ahead"]
       }
     ]
   }
 ];
-
