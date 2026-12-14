@@ -22,6 +22,11 @@ import ThemeToggle from "./ThemeToggle";
 import Footer from "./Footer";
 import ScrollProgressBar from "./ScrollProgressBar";
 import ParallaxAmbientGlows from "./ParallaxAmbientGlows";
+import {
+  matchesEntityFilter,
+  sanitizeHttpUrl,
+  searchWikidataKnowledgeGraph,
+} from "../../lib/knowledgePanelCore";
 
 export interface KnowledgePanelEntity {
   id: string;
@@ -170,6 +175,79 @@ export default function KnowledgePanelCheckerPage({
       customText
     )}`;
 
+  const runBrowserFallbackSearch = async (
+    trimmed: string,
+    filterVal: string
+  ): Promise<SearchResponse> => {
+    const rawEntities = await searchWikidataKnowledgeGraph(trimmed, 8, {
+      browserCors: true,
+    });
+
+    const lowerQuery = trimmed.toLowerCase();
+    const filtered = rawEntities
+      .filter((item) => matchesEntityFilter(item.types, item.description, filterVal))
+      .sort((a, b) => {
+        const rank = (e: KnowledgePanelEntity) =>
+          (e.hasKnowledgePanel ? 100 : 0) +
+          (e.name.toLowerCase() === lowerQuery ? 40 : 0) +
+          (e.imageUrl ? 25 : 0) +
+          (e.wikipediaUrl ? 15 : 0);
+        return rank(b) - rank(a);
+      })
+      .slice(0, 8);
+
+    await Promise.all(
+      filtered.map(async (item) => {
+        if (!item.wikipediaUrl || (item.detailedDescription && item.imageUrl)) return;
+        try {
+          const titleSegment = item.wikipediaUrl.split("/wiki/")[1];
+          if (!titleSegment) return;
+          const summaryRes = await fetch(
+            `https://en.wikipedia.org/api/rest_v1/page/summary/${titleSegment}`,
+            { headers: { Accept: "application/json" } }
+          );
+          if (!summaryRes.ok) return;
+          const summaryData: any = await summaryRes.json();
+          if (
+            !item.detailedDescription &&
+            typeof summaryData?.extract === "string" &&
+            summaryData.extract.trim()
+          ) {
+            item.detailedDescription = summaryData.extract.trim();
+          }
+          if (!item.imageUrl && summaryData?.thumbnail?.source) {
+            item.imageUrl = sanitizeHttpUrl(summaryData.thumbnail.source);
+          }
+        } catch {
+          // Non-blocking enrichment
+        }
+      })
+    );
+
+    for (const item of filtered) {
+      let strength = 0;
+      if (item.hasKnowledgePanel && item.kgmid) strength += 48;
+      if (item.description && item.description !== "Knowledge Graph Entity") strength += 14;
+      if (item.imageUrl) strength += 10;
+      if (item.wikipediaUrl) strength += 14;
+      if (item.wikidataId) strength += 6;
+      if (item.officialWebsite) strength += 4;
+      if (Object.keys(item.socialHandles || {}).length > 0) strength += 2;
+      if (item.name.toLowerCase() === lowerQuery) strength += 2;
+      item.score = Math.min(100, Math.max(12, strength));
+      item.scoreScale = "strength_100";
+    }
+
+    return {
+      query: trimmed,
+      filter: filterVal,
+      databaseUsed: "wikidata",
+      totalFound: filtered.length,
+      hasVerifiedKgMatch: filtered.some((e) => e.hasKnowledgePanel),
+      entities: filtered,
+    };
+  };
+
   const runSearch = async (searchTerm: string, filterVal: string) => {
     const trimmed = searchTerm.trim();
     if (trimmed.length < 2) {
@@ -187,9 +265,25 @@ export default function KnowledgePanelCheckerPage({
         limit: "8",
       });
       const res = await fetch(`/api/knowledge-panel/search?${params.toString()}`);
+      const contentType = (res.headers.get("content-type") || "").toLowerCase();
+
+      // Static hosts without /api Functions often return HTML (200 index.html or 404/405)
+      if (!contentType.includes("application/json")) {
+        const fallbackData = await runBrowserFallbackSearch(trimmed, filterVal);
+        setResult(fallbackData);
+        setSelectedEntityId(fallbackData.entities[0]?.id ?? null);
+        return;
+      }
+
       const data: SearchResponse = await res.json();
 
       if (!res.ok) {
+        if (res.status >= 500 || res.status === 404 || res.status === 405) {
+          const fallbackData = await runBrowserFallbackSearch(trimmed, filterVal);
+          setResult(fallbackData);
+          setSelectedEntityId(fallbackData.entities[0]?.id ?? null);
+          return;
+        }
         setError(data.error || "Could not complete the search right now.");
         setResult(null);
         setSelectedEntityId(null);
@@ -198,9 +292,15 @@ export default function KnowledgePanelCheckerPage({
         setSelectedEntityId(data.entities[0]?.id ?? null);
       }
     } catch {
-      setError("Network error while checking the entity database. Please try again.");
-      setResult(null);
-      setSelectedEntityId(null);
+      try {
+        const fallbackData = await runBrowserFallbackSearch(trimmed, filterVal);
+        setResult(fallbackData);
+        setSelectedEntityId(fallbackData.entities[0]?.id ?? null);
+      } catch {
+        setError("Network error while checking the entity database. Please try again.");
+        setResult(null);
+        setSelectedEntityId(null);
+      }
     } finally {
       setLoading(false);
     }

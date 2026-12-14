@@ -25,6 +25,7 @@ import ThemeToggle from "./ThemeToggle";
 import Footer from "./Footer";
 import ScrollProgressBar from "./ScrollProgressBar";
 import ParallaxAmbientGlows from "./ParallaxAmbientGlows";
+import ThreeDIcon from "./ThreeDIcons";
 
 interface ServiceDetailPageProps {
   service: Service;
@@ -190,17 +191,19 @@ export default function ServiceDetailPage({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Content */}
           <div className="lg:col-span-7 text-left">
-            <p className="text-xs font-medium text-blue-600 dark:text-blue-400 tracking-wide mb-3">
-              {service.badge}
-              <span className="text-zinc-400 dark:text-zinc-600 mx-2">&middot;</span>
-              <span className="text-zinc-600 dark:text-zinc-400">
-                Typical timeline: {service.avgTimeline}
-              </span>
-              <span className="text-zinc-400 dark:text-zinc-600 mx-2">&middot;</span>
-              <span className="text-zinc-600 dark:text-zinc-400">
-                {service.difficulty}
-              </span>
-            </p>
+            <div className="flex items-center gap-4 mb-5">
+              <ThreeDIcon serviceId={service.id} size="lg" />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                  {service.badge}
+                </p>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
+                  <span>Typical timeline: {service.avgTimeline}</span>
+                  <span className="text-zinc-400 dark:text-zinc-600 mx-2">&middot;</span>
+                  <span>{service.difficulty}</span>
+                </p>
+              </div>
+            </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-display text-zinc-950 dark:text-white tracking-tight leading-[1.1] mb-5">
               {ext.heroHeadline}
