@@ -12,6 +12,83 @@ export interface ServiceProcessStep {
   description: string;
 }
 
+export interface WikipediaPricingPlan {
+  id:
+    | "creation"
+    | "creation-maintenance"
+    | "full-authority"
+    | "existing-maintenance";
+  name: string;
+  price: string;
+  billingNote: string;
+  tagline: string;
+  isBestSelling?: boolean;
+  valueLabel?: string;
+  benefits: string[];
+}
+
+export const WIKIPEDIA_PRICING_PLANS: WikipediaPricingPlan[] = [
+  {
+    id: "creation",
+    name: "Wikipedia Creation",
+    price: "$499",
+    billingNote: "One-time investment",
+    tagline: "Complete end-to-end creation and publication of your Wikipedia page.",
+    benefits: [
+      "Upfront press & notability eligibility audit before drafting",
+      "Neutral, policy-compliant Wikipedia biography or company article",
+      "Full inline citation formatting from reliable third-party sources",
+      "Official submission through Wikipedia's review queue & editor follow-up",
+      "Clean citation archiving so approved references remain active",
+    ],
+  },
+  {
+    id: "creation-maintenance",
+    name: "Creation & Lifetime Maintenance",
+    price: "$599",
+    billingNote: "One-time investment",
+    tagline: "Full page creation plus permanent, round-the-clock protection for life.",
+    isBestSelling: true,
+    valueLabel: "Most Value",
+    benefits: [
+      "Everything in Wikipedia Creation ($499 tier included)",
+      "Lifetime 24/7 automated monitoring with instant edit alerts",
+      "Rapid rollback of vandalism, competitor smears & unsourced claims",
+      "Lifetime updates for funding rounds, awards, books & press milestones",
+      "Active talk-page & deletion-flag defense to protect long-term retention",
+    ],
+  },
+  {
+    id: "full-authority",
+    name: "Full Search & Knowledge Panel Suite",
+    price: "$699",
+    billingNote: "One-time investment",
+    tagline: "Wikipedia creation, lifetime protection, Google Knowledge Panel claiming & search profile optimization.",
+    benefits: [
+      "Everything in Creation & Lifetime Maintenance ($599 tier included)",
+      "Full Google Knowledge Panel claiming & official verification setup",
+      "Direct entity connection between Wikipedia, Wikidata & Google Knowledge Graph",
+      "Complete Google Search profile optimization across branded SERP & bio details",
+      "Structured entity schema alignment for Google AI Overviews, ChatGPT & Perplexity",
+      "Priority ongoing entity synchronization & search visibility monitoring",
+    ],
+  },
+  {
+    id: "existing-maintenance",
+    name: "Lifetime Maintenance (Active Page)",
+    price: "$149",
+    billingNote: "One-time investment",
+    tagline: "Already have an active Wikipedia page? Lifetime monitoring, protection & updates.",
+    benefits: [
+      "Lifetime 24/7 automated monitoring for your already-published page",
+      "Instant rollback of vandalism, biased edits & competitor smears",
+      "Lifetime broken citation repair & reference link archiving",
+      "Ongoing updates for funding rounds, awards, press & milestones",
+      "Experienced talk-page participation if a warning or flag appears",
+    ],
+  },
+];
+
 export interface ServiceDetailExtended {
   id: string;
   heroHeadline: string;

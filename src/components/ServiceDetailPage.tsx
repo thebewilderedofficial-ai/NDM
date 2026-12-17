@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useState } from "react";
 import {
   ArrowLeft,
   Check,
@@ -26,6 +26,7 @@ import Footer from "./Footer";
 import ScrollProgressBar from "./ScrollProgressBar";
 import ParallaxAmbientGlows from "./ParallaxAmbientGlows";
 import ThreeDIcon from "./ThreeDIcons";
+import WikipediaPricingSection from "./WikipediaPricingSection";
 
 interface ServiceDetailPageProps {
   service: Service;
@@ -62,9 +63,11 @@ export default function ServiceDetailPage({
 
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setOpenFaqIndex(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
   }, [service.id]);
 
   const cleanPhone = whatsappNumber.replace("+", "").replace(/\s/g, "");
@@ -289,6 +292,11 @@ export default function ServiceDetailPage({
           </div>
         </div>
       </section>
+
+      {/* Wikipedia Pricing Plans Section */}
+      {service.id === "wikipedia" && (
+        <WikipediaPricingSection whatsappNumber={whatsappNumber} />
+      )}
 
       {/* Wikipedia Reach Chart */}
       {service.id === "wikipedia" && (

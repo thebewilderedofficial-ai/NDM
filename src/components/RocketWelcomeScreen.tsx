@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight } from "lucide-react";
 
 interface RocketWelcomeScreenProps {
   onComplete: () => void;
@@ -50,7 +49,7 @@ interface ContrailPoint {
 
 export default function RocketWelcomeScreen({
   onComplete,
-  durationSeconds = 4.0,
+  durationSeconds = 3.0,
 }: RocketWelcomeScreenProps) {
   const [stage, setStage] = useState<"entering" | "active" | "exiting">("entering");
   const reducedMotionRef = useRef<boolean>(
@@ -737,8 +736,7 @@ export default function RocketWelcomeScreen({
 
   const content = (
     <div
-      onClick={triggerExit}
-      className={`fixed inset-0 z-[999999] flex flex-col justify-between select-none overflow-hidden cursor-pointer bg-[#040508] will-change-transform transition-transform duration-[700ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
+      className={`fixed inset-0 z-[999999] flex flex-col justify-between select-none overflow-hidden bg-[#040508] will-change-transform transition-transform duration-[700ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
         isExiting ? "-translate-y-full" : "translate-y-0"
       }`}
       role="dialog"
@@ -757,9 +755,9 @@ export default function RocketWelcomeScreen({
         aria-hidden="true"
       />
 
-      {/* Top Row: Minimal Wordmark + Accessible Skip Control */}
+      {/* Top Row: Minimal Wordmark */}
       <div
-        className={`relative z-20 flex items-center justify-between px-5 sm:px-10 pt-5 sm:pt-8 transition-all duration-500 ${
+        className={`relative z-20 flex items-center justify-start px-5 sm:px-10 pt-5 sm:pt-8 transition-all duration-500 ${
           isRevealed
             ? "opacity-100 translate-y-0"
             : isExiting
@@ -775,19 +773,6 @@ export default function RocketWelcomeScreen({
             Notorious Digital Media
           </span>
         </div>
-
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            triggerExit();
-          }}
-          className="min-h-[40px] px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-medium text-zinc-200 hover:text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          aria-label="Skip welcome animation and enter site"
-        >
-          <span>Enter Site</span>
-          <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-        </button>
       </div>
 
       {/* Lower-Center Editorial Typography Reveal */}
@@ -858,8 +843,7 @@ export default function RocketWelcomeScreen({
         }`}
       >
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between text-xs text-zinc-500 mb-2.5">
-            <span>Click anywhere to enter</span>
+          <div className="flex items-center justify-end text-xs text-zinc-500 mb-2.5">
             <span
               ref={progressTextRef}
               className="font-mono tabular-nums text-zinc-300 font-medium"

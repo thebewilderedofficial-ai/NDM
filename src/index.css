@@ -133,6 +133,31 @@ html.light .hero-starfield-container {
   animation: typewriterCaretBlink 0.9s step-end infinite;
 }
 
+/* Selected Card Border Beam (GPU-Composited Layer) */
+@keyframes borderBeamOrbit {
+  from {
+    transform: translate3d(-50%, -50%, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(-50%, -50%, 0) rotate(360deg);
+  }
+}
+
+.border-beam-orbit {
+  animation: borderBeamOrbit 3.6s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.border-beam-ring {
+  transform: translate3d(0, 0, 0);
+  contain: layout paint;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
 /* Reduced Motion Respect */
 @media (prefers-reduced-motion: reduce) {
   .service-card-reveal-target,

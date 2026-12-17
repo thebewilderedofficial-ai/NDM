@@ -85,11 +85,13 @@ const PERSONAS: PersonaConfig[] = [
 
 interface CredibilityKnowledgeGraphVisualizerProps {
   onOpenConsultation?: () => void;
+  onOpenKnowledgePanelTool?: () => void;
   whatsappNumber?: string;
 }
 
 export default function CredibilityKnowledgeGraphVisualizer({
   onOpenConsultation,
+  onOpenKnowledgePanelTool,
   whatsappNumber = "+919103908189",
 }: CredibilityKnowledgeGraphVisualizerProps) {
   const [hasKnowledgePanel, setHasKnowledgePanel] = useState<boolean>(true);
@@ -163,15 +165,15 @@ export default function CredibilityKnowledgeGraphVisualizer({
           </div>
 
           {/* Example Profile Switcher */}
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
             {PERSONAS.map((p) => (
               <button
                 key={p.id}
                 type="button"
                 onClick={() => setSelectedPersonaId(p.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all duration-200 cursor-pointer whitespace-nowrap ${
                   selectedPersonaId === p.id
-                    ? "bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-sm"
+                    ? "bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-[0_0_16px_rgba(37,99,235,0.48)] ring-1 ring-blue-400/50"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
                 }`}
               >
@@ -490,25 +492,39 @@ export default function CredibilityKnowledgeGraphVisualizer({
               </h3>
             </div>
 
-            {hasKnowledgePanel ? (
-              <button
-                type="button"
-                onClick={handleConsultationClick}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-              >
-                <span>Start Your Wikipedia Review</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setHasKnowledgePanel(true)}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 hover:opacity-90 text-xs sm:text-sm font-medium transition-opacity cursor-pointer shrink-0 whitespace-nowrap"
-              >
-                <span>Preview With Knowledge Panel</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            )}
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {onOpenKnowledgePanelTool && (
+                <button
+                  type="button"
+                  onClick={onOpenKnowledgePanelTool}
+                  id="homepage-preview-open-kp-tool-btn"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200/80 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>Check Your Knowledge Panel</span>
+                  <Search className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                </button>
+              )}
+
+              {hasKnowledgePanel ? (
+                <button
+                  type="button"
+                  onClick={handleConsultationClick}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                >
+                  <span>Start Your Wikipedia Review</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setHasKnowledgePanel(true)}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 hover:opacity-90 text-xs sm:text-sm font-medium transition-opacity cursor-pointer shrink-0 whitespace-nowrap"
+                >
+                  <span>Preview With Knowledge Panel</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">

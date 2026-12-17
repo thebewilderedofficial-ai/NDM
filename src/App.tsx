@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -9,6 +9,7 @@ import {
   MessageCircle,
   ChevronDown,
   Search,
+  Star,
 } from "lucide-react";
 import { SERVICES_DATA } from "./data";
 import { Service, AgencySettings } from "./types";
@@ -205,12 +206,27 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
+  const scrollToTopInstant = useCallback(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, []);
+
+  const isFirstViewRenderRef = useRef(true);
+  useLayoutEffect(() => {
+    if (isFirstViewRenderRef.current) {
+      isFirstViewRenderRef.current = false;
+      return;
+    }
+    scrollToTopInstant();
+  }, [activeServiceDetail?.id, activeTool, scrollToTopInstant]);
+
   const openServicePage = (srv: Service) => {
     setActiveTool(null);
     setActiveServiceDetail(srv);
     setIsToolsMenuOpen(false);
     window.history.replaceState(null, "", window.location.pathname);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTopInstant();
   };
 
   const openKnowledgePanelTool = () => {
@@ -218,7 +234,7 @@ export default function App() {
     setActiveTool("knowledge-panel-checker");
     setIsToolsMenuOpen(false);
     window.history.replaceState(null, "", window.location.pathname);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTopInstant();
   };
 
   const backToAllServices = () => {
@@ -226,6 +242,7 @@ export default function App() {
     setActiveTool(null);
     setIsToolsMenuOpen(false);
     window.history.replaceState(null, "", window.location.pathname);
+    scrollToTopInstant();
   };
 
   const filteredServices = SERVICES_DATA.filter((srv) => {
@@ -315,7 +332,7 @@ export default function App() {
         {showWelcomeScreen && (
           <RocketWelcomeScreen
             onComplete={handleWelcomeComplete}
-            durationSeconds={4.0}
+            durationSeconds={3.0}
           />
         )}
       </>
@@ -361,7 +378,7 @@ export default function App() {
         {showWelcomeScreen && (
           <RocketWelcomeScreen
             onComplete={handleWelcomeComplete}
-            durationSeconds={4.0}
+            durationSeconds={3.0}
           />
         )}
       </>
@@ -378,7 +395,7 @@ export default function App() {
       {showWelcomeScreen && (
         <RocketWelcomeScreen
           onComplete={handleWelcomeComplete}
-          durationSeconds={4.0}
+          durationSeconds={3.0}
         />
       )}
 
@@ -652,11 +669,17 @@ export default function App() {
                 ? "Check Readiness"
                 : "Compare Outlets";
 
+            const isBestSeller = srv.id === "wikipedia";
+
             return (
               <article
                 key={srv.id}
                 id={`card-${srv.id}`}
-                className="service-card-reveal-target rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200/90 dark:border-zinc-800/90 hover:border-zinc-300 dark:hover:border-zinc-700 p-6 flex flex-col justify-between group transition-colors duration-200"
+                className={`service-card-reveal-target relative rounded-2xl bg-white dark:bg-[#111114] p-6 flex flex-col justify-between group transition-all duration-200 ${
+                  isBestSeller
+                    ? "border border-blue-500/45 dark:border-blue-500/40 ring-1 ring-blue-500/15 shadow-[0_10px_30px_-12px_rgba(37,99,235,0.28)] hover:border-blue-500/70 dark:hover:border-blue-400/60"
+                    : "border border-zinc-200/90 dark:border-zinc-800/90 hover:border-zinc-300 dark:hover:border-zinc-700"
+                }`}
                 style={{ "--reveal-delay": `${revealDelayMs}ms` } as React.CSSProperties}
               >
                 <div>
@@ -682,17 +705,29 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Title & Tagline */}
-                  <h3 className="text-lg font-bold font-display text-zinc-950 dark:text-white tracking-tight mb-2">
-                    <button
-                      type="button"
-                      onClick={() => openServicePage(srv)}
-                      className="text-left hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer inline-flex items-center gap-1.5"
-                    >
-                      <span>{srv.title}</span>
-                      <ArrowRight className="w-4 h-4 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-blue-600 dark:text-blue-400 shrink-0" />
-                    </button>
-                  </h3>
+                  {/* Title & Inline Best Selling Ribbon */}
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 mb-2">
+                    <h3 className="text-[17px] sm:text-lg font-bold font-display text-zinc-950 dark:text-white tracking-tight">
+                      <button
+                        type="button"
+                        onClick={() => openServicePage(srv)}
+                        className="text-left hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer inline-flex items-center gap-1"
+                      >
+                        <span>{srv.title}</span>
+                        <ArrowRight className="w-4 h-4 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-blue-600 dark:text-blue-400 shrink-0" />
+                      </button>
+                    </h3>
+
+                    {isBestSeller && (
+                      <span
+                        className="relative inline-flex items-center gap-1 pl-2 pr-3 py-[3px] rounded-l-sm bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 text-white text-[9.5px] font-display font-bold uppercase tracking-[0.1em] shadow-[0_4px_14px_rgba(37,99,235,0.42)] ring-1 ring-white/20 shrink-0 [clip-path:polygon(0%_0%,100%_0%,calc(100%-6px)_50%,100%_100%,0%_100%)]"
+                        aria-label="Best Selling Service"
+                      >
+                        <Star className="w-2.5 h-2.5 fill-amber-300 text-amber-300 shrink-0" />
+                        <span>Best Selling</span>
+                      </span>
+                    )}
+                  </div>
 
                   <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-5">
                     {srv.tagline}. {srv.description}
@@ -765,6 +800,7 @@ export default function App() {
           const wikiSrv = SERVICES_DATA.find((s) => s.id === "wikipedia") || SERVICES_DATA[0];
           setSelectedService(wikiSrv);
         }}
+        onOpenKnowledgePanelTool={openKnowledgePanelTool}
         whatsappNumber={FIXED_WHATSAPP}
       />
 

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
 import {
   ArrowLeft,
   Search,
@@ -168,6 +168,12 @@ export default function KnowledgePanelCheckerPage({
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, []);
 
   const cleanPhone = whatsappNumber.replace("+", "").replace(/\s/g, "");
   const getWhatsAppUrl = (customText: string) =>
