@@ -4,6 +4,13 @@ import zlib from "zlib";
 import dotenv from "dotenv";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type } from "@google/genai";
+import {
+  READINESS_RESPONSE_SCHEMA,
+  buildGeminiReadinessPrompt,
+  mergeGeminiReadinessResult,
+  normalizeCategory,
+  runWikipediaReadinessCheck,
+} from "./lib/wikipediaReadinessCore";
 
 dotenv.config();
 
@@ -237,6 +244,90 @@ Return the response as a valid, pure JSON object with this exact schema:
       error: "AI Builder temporarily unavailable. Serving matching heuristics."
     });
   }
+});
+
+// Live Google Search + Wikipedia Readiness Checker (/api/wikipedia/readiness)
+// Runs live Wikipedia, Google News RSS, and Google Knowledge Graph checks with zero API keys,
+// and optionally enriches the readiness score with Gemini (gemini-4-hydrogen) when GEMINI_API_KEY is present.
+async function executeExpressReadinessCheck(
+  rawQuery: string,
+  rawCategory: string | null,
+  res: express.Response
+) {
+  const query = rawQuery.trim();
+  if (query.length < 2) {
+    return res.status(400).json({ error: "Please enter at least 2 characters to check." });
+  }
+  if (query.length > 100) {
+    return res.status(400).json({ error: "Search query must be under 100 characters." });
+  }
+
+  const category = normalizeCategory(rawCategory);
+
+  try {
+    const report = await runWikipediaReadinessCheck({
+      query,
+      category,
+      googleKgApiKey: process.env.GOOGLE_KG_API_KEY?.trim() || "",
+    });
+
+    if (ai) {
+      try {
+        const prompt = buildGeminiReadinessPrompt({
+          query: report.query,
+          category: report.category,
+          wikipedia: report.wikipedia,
+          knowledgePanel: report.knowledgePanel,
+          newsCoverage: report.newsCoverage,
+        });
+
+        const interaction = await ai.interactions.create(
+          {
+            model: "gemini-4-hydrogen",
+            input: prompt,
+            store: false,
+            response_format: {
+              type: "text",
+              mime_type: "application/json",
+              schema: READINESS_RESPONSE_SCHEMA,
+            },
+          },
+          {
+            timeout: 6500,
+            maxRetries: 0,
+          }
+        );
+
+        report.readiness = mergeGeminiReadinessResult(
+          report.readiness,
+          interaction.output_text
+        );
+      } catch {
+        // Fall back seamlessly to deterministic live signal readiness evaluation
+      }
+    }
+
+    if (!res.headersSent) {
+      return res.json(report);
+    }
+  } catch (err) {
+    console.error("Wikipedia readiness check error:", err);
+    return res.status(502).json({
+      error: "Could not complete the live search check right now. Please try again in a moment.",
+    });
+  }
+}
+
+app.get("/api/wikipedia/readiness", async (req, res) => {
+  const rawQuery = typeof req.query.q === "string" ? req.query.q : "";
+  const rawCategory = typeof req.query.category === "string" ? req.query.category : null;
+  return executeExpressReadinessCheck(rawQuery, rawCategory, res);
+});
+
+app.post("/api/wikipedia/readiness", async (req, res) => {
+  const rawQuery = typeof req.body?.query === "string" ? req.body.query : "";
+  const rawCategory = typeof req.body?.category === "string" ? req.body.category : null;
+  return executeExpressReadinessCheck(rawQuery, rawCategory, res);
 });
 
 // -----------------------------------------------------------------------------

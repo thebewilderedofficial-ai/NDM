@@ -27,6 +27,7 @@ import ScrollProgressBar from "./ScrollProgressBar";
 import ParallaxAmbientGlows from "./ParallaxAmbientGlows";
 import ThreeDIcon from "./ThreeDIcons";
 import WikipediaPricingSection from "./WikipediaPricingSection";
+import ServiceInteractiveShowcase from "./ServiceInteractiveShowcase";
 
 interface ServiceDetailPageProps {
   service: Service;
@@ -112,7 +113,7 @@ export default function ServiceDetailPage({
 
       {/* Sticky Sub-Header Navigation */}
       <header
-        className="sticky top-0 z-50 bg-white/85 dark:bg-[#09090b]/85 backdrop-blur-md border-b border-zinc-200/90 dark:border-zinc-800/80 w-full"
+        className="sticky top-0 z-50 bg-white/95 dark:bg-[#09090b]/95 border-b border-zinc-200/90 dark:border-zinc-800/80 w-full"
         id="service-subnav"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
@@ -297,6 +298,14 @@ export default function ServiceDetailPage({
       {service.id === "wikipedia" && (
         <WikipediaPricingSection whatsappNumber={whatsappNumber} />
       )}
+
+      {/* Domain-Specific Interactive Showcase for Each Service */}
+      <ServiceInteractiveShowcase
+        serviceId={service.id}
+        whatsappNumber={whatsappNumber}
+        onOpenBrief={() => onOpenBriefModal(service)}
+        onOpenKnowledgePanelTool={onOpenKnowledgePanelTool}
+      />
 
       {/* Wikipedia Reach Chart */}
       {service.id === "wikipedia" && (
