@@ -23,8 +23,10 @@ interface NavigationDrawerProps {
   services: Service[];
   activeServiceId?: string;
   activeTool?: string | null;
+  activeLegalPage?: string | null;
   onSelectService: (service: Service) => void;
   onOpenKnowledgePanelTool?: () => void;
+  onOpenPrivacyPolicy?: () => void;
   onNavigateHome: () => void;
   whatsappNumber: string;
 }
@@ -35,8 +37,10 @@ export default function NavigationDrawer({
   services,
   activeServiceId,
   activeTool,
+  activeLegalPage,
   onSelectService,
   onOpenKnowledgePanelTool,
+  onOpenPrivacyPolicy,
   onNavigateHome,
   whatsappNumber,
 }: NavigationDrawerProps) {
@@ -301,6 +305,25 @@ export default function NavigationDrawer({
                 </button>
               ))}
             </div>
+
+            {onOpenPrivacyPolicy && (
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenPrivacyPolicy();
+                  onClose();
+                }}
+                id="nav-privacy-policy-link"
+                className={`mt-2.5 w-full px-3.5 py-2.5 rounded-xl border text-left text-xs font-medium transition flex items-center justify-between cursor-pointer ${
+                  activeLegalPage === "privacy-policy"
+                    ? "bg-blue-50 dark:bg-blue-500/10 border-blue-200 dark:border-blue-500/30 text-blue-600 dark:text-blue-400"
+                    : "bg-zinc-50 dark:bg-[#111114] hover:bg-zinc-100 dark:hover:bg-zinc-900 border-zinc-200/80 dark:border-zinc-800/80 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
+                }`}
+              >
+                <span>Privacy Policy &amp; Refund Terms</span>
+                <ArrowRight className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+              </button>
+            )}
 
             <a
               href="https://www.notoriousdigitalmedia.com"

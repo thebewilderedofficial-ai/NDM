@@ -17,6 +17,7 @@ import {
 
 interface WikipediaPricingSectionProps {
   whatsappNumber: string;
+  onOpenPrivacyPolicy?: () => void;
 }
 
 function SelectedBorderBeam({ active }: { active: boolean }) {
@@ -40,6 +41,7 @@ function SelectedBorderBeam({ active }: { active: boolean }) {
 
 export default function WikipediaPricingSection({
   whatsappNumber,
+  onOpenPrivacyPolicy,
 }: WikipediaPricingSectionProps) {
   const [selectedPlanId, setSelectedPlanId] = useState<
     WikipediaPricingPlan["id"]
@@ -399,7 +401,20 @@ export default function WikipediaPricingSection({
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
             Includes {selectedPlan.benefits.length} deliverables. Clicking Get
             Started sends a custom WhatsApp brief with this exact plan&apos;s
-            scope and benefits.
+            scope and benefits.{" "}
+            {onOpenPrivacyPolicy && (
+              <>
+                By purchasing Wikipedia services, you agree to our{" "}
+                <button
+                  type="button"
+                  onClick={onOpenPrivacyPolicy}
+                  className="text-blue-600 dark:text-blue-400 hover:underline underline-offset-2 font-medium cursor-pointer"
+                >
+                  Privacy Policy &amp; Refund Terms
+                </button>
+                .
+              </>
+            )}
           </p>
         </div>
 

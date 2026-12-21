@@ -34,6 +34,7 @@ interface ServiceDetailPageProps {
   allServices: Service[];
   onSelectService: (service: Service) => void;
   onOpenKnowledgePanelTool?: () => void;
+  onOpenPrivacyPolicy?: () => void;
   onBackToHome: () => void;
   onOpenBriefModal: (service: Service) => void;
   whatsappNumber: string;
@@ -54,6 +55,7 @@ export default function ServiceDetailPage({
   allServices,
   onSelectService,
   onOpenKnowledgePanelTool,
+  onOpenPrivacyPolicy,
   onBackToHome,
   onOpenBriefModal,
   whatsappNumber,
@@ -296,7 +298,10 @@ export default function ServiceDetailPage({
 
       {/* Wikipedia Pricing Plans Section */}
       {service.id === "wikipedia" && (
-        <WikipediaPricingSection whatsappNumber={whatsappNumber} />
+        <WikipediaPricingSection
+          whatsappNumber={whatsappNumber}
+          onOpenPrivacyPolicy={onOpenPrivacyPolicy}
+        />
       )}
 
       {/* Domain-Specific Interactive Showcase for Each Service */}
@@ -628,6 +633,7 @@ export default function ServiceDetailPage({
         onSelectService={onSelectService}
         onOpenKnowledgePanelTool={onOpenKnowledgePanelTool}
         onNavigateHome={onBackToHome}
+        onOpenPrivacyPolicy={onOpenPrivacyPolicy}
       />
     </div>
   );

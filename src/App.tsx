@@ -20,6 +20,7 @@ import ServiceModal from "./components/ServiceModal";
 import ServiceUtilityModal from "./components/ServiceUtilityModal";
 import ServiceDetailPage from "./components/ServiceDetailPage";
 import KnowledgePanelCheckerPage from "./components/KnowledgePanelCheckerPage";
+import PrivacyPolicyPage from "./components/PrivacyPolicyPage";
 import TypewriterHeadline from "./components/TypewriterHeadline";
 import NavigationDrawer from "./components/NavigationDrawer";
 import HeroTypewriterVisual from "./components/HeroTypewriterVisual";
@@ -86,6 +87,7 @@ export default function App() {
   const [utilityModalService, setUtilityModalService] = useState<Service | null>(null);
   const [activeServiceDetail, setActiveServiceDetail] = useState<Service | null>(null);
   const [activeTool, setActiveTool] = useState<"knowledge-panel-checker" | null>(null);
+  const [activeLegalPage, setActiveLegalPage] = useState<"privacy-policy" | null>(null);
   const [isToolsMenuOpen, setIsToolsMenuOpen] = useState(false);
   const toolsMenuRef = useRef<HTMLDivElement>(null);
   const [hasGemini, setHasGemini] = useState(false);
@@ -145,9 +147,16 @@ export default function App() {
       const rawHash = window.location.hash.replace("#", "").toLowerCase();
 
       if (isInitialLoad) {
+        if (rawHash === "privacy-policy" || rawHash === "privacy") {
+          setActiveServiceDetail(null);
+          setActiveTool(null);
+          setActiveLegalPage("privacy-policy");
+          return;
+        }
         // Initial loads and reloads should always open cleanly on the homepage
         setActiveServiceDetail(null);
         setActiveTool(null);
+        setActiveLegalPage(null);
         if (
           rawHash &&
           rawHash !== "featured-services" &&
@@ -159,11 +168,19 @@ export default function App() {
         return;
       }
 
+      if (rawHash === "privacy-policy" || rawHash === "privacy") {
+        setActiveServiceDetail(null);
+        setActiveTool(null);
+        setActiveLegalPage("privacy-policy");
+        return;
+      }
+
       if (
         rawHash === "tools/knowledge-panel-checker" ||
         rawHash === "knowledge-panel-checker"
       ) {
         setActiveServiceDetail(null);
+        setActiveLegalPage(null);
         setActiveTool("knowledge-panel-checker");
         return;
       }
@@ -176,6 +193,7 @@ export default function App() {
         const found = SERVICES_DATA.find((s) => s.id.toLowerCase() === hash);
         if (found) {
           setActiveTool(null);
+          setActiveLegalPage(null);
           setActiveServiceDetail(found);
           return;
         }
@@ -188,6 +206,7 @@ export default function App() {
       ) {
         setActiveServiceDetail(null);
         setActiveTool(null);
+        setActiveLegalPage(null);
       }
     };
 
@@ -219,10 +238,11 @@ export default function App() {
       return;
     }
     scrollToTopInstant();
-  }, [activeServiceDetail?.id, activeTool, scrollToTopInstant]);
+  }, [activeServiceDetail?.id, activeTool, activeLegalPage, scrollToTopInstant]);
 
   const openServicePage = (srv: Service) => {
     setActiveTool(null);
+    setActiveLegalPage(null);
     setActiveServiceDetail(srv);
     setIsToolsMenuOpen(false);
     window.history.replaceState(null, "", window.location.pathname);
@@ -231,15 +251,26 @@ export default function App() {
 
   const openKnowledgePanelTool = () => {
     setActiveServiceDetail(null);
+    setActiveLegalPage(null);
     setActiveTool("knowledge-panel-checker");
     setIsToolsMenuOpen(false);
     window.history.replaceState(null, "", window.location.pathname);
     scrollToTopInstant();
   };
 
+  const openPrivacyPolicy = () => {
+    setActiveServiceDetail(null);
+    setActiveTool(null);
+    setActiveLegalPage("privacy-policy");
+    setIsToolsMenuOpen(false);
+    window.history.replaceState(null, "", `${window.location.pathname}#privacy-policy`);
+    scrollToTopInstant();
+  };
+
   const backToAllServices = () => {
     setActiveServiceDetail(null);
     setActiveTool(null);
+    setActiveLegalPage(null);
     setIsToolsMenuOpen(false);
     window.history.replaceState(null, "", window.location.pathname);
     scrollToTopInstant();
@@ -295,6 +326,41 @@ export default function App() {
     "Hi Notorious Digital Media, I'd like to discuss a project for my brand."
   )}`;
 
+  if (activeLegalPage === "privacy-policy") {
+    return (
+      <>
+        <PrivacyPolicyPage
+          onBackToHome={backToAllServices}
+          onSelectService={openServicePage}
+          onOpenKnowledgePanelTool={openKnowledgePanelTool}
+          whatsappNumber={FIXED_WHATSAPP}
+          agencyEmail={FIXED_EMAIL}
+          onOpenMenu={() => setIsNavDrawerOpen(true)}
+        />
+
+        <NavigationDrawer
+          isOpen={isNavDrawerOpen}
+          onClose={() => setIsNavDrawerOpen(false)}
+          services={SERVICES_DATA}
+          activeTool={activeTool}
+          activeLegalPage={activeLegalPage}
+          onSelectService={openServicePage}
+          onOpenKnowledgePanelTool={openKnowledgePanelTool}
+          onOpenPrivacyPolicy={openPrivacyPolicy}
+          onNavigateHome={backToAllServices}
+          whatsappNumber={FIXED_WHATSAPP}
+        />
+
+        {showWelcomeScreen && (
+          <RocketWelcomeScreen
+            onComplete={handleWelcomeComplete}
+            durationSeconds={3.0}
+          />
+        )}
+      </>
+    );
+  }
+
   if (activeTool === "knowledge-panel-checker") {
     const wikiService =
       SERVICES_DATA.find((s) => s.id === "wikipedia") || SERVICES_DATA[0];
@@ -304,6 +370,7 @@ export default function App() {
           onBackToHome={backToAllServices}
           onSelectService={openServicePage}
           onOpenQuoteForWikipedia={() => setSelectedService(wikiService)}
+          onOpenPrivacyPolicy={openPrivacyPolicy}
           whatsappNumber={FIXED_WHATSAPP}
           onOpenMenu={() => setIsNavDrawerOpen(true)}
         />
@@ -323,8 +390,10 @@ export default function App() {
           onClose={() => setIsNavDrawerOpen(false)}
           services={SERVICES_DATA}
           activeTool={activeTool}
+          activeLegalPage={activeLegalPage}
           onSelectService={openServicePage}
           onOpenKnowledgePanelTool={openKnowledgePanelTool}
+          onOpenPrivacyPolicy={openPrivacyPolicy}
           onNavigateHome={backToAllServices}
           whatsappNumber={FIXED_WHATSAPP}
         />
@@ -347,6 +416,7 @@ export default function App() {
           allServices={SERVICES_DATA}
           onSelectService={openServicePage}
           onOpenKnowledgePanelTool={openKnowledgePanelTool}
+          onOpenPrivacyPolicy={openPrivacyPolicy}
           onBackToHome={backToAllServices}
           onOpenBriefModal={(srv) => setSelectedService(srv)}
           whatsappNumber={FIXED_WHATSAPP}
@@ -369,8 +439,10 @@ export default function App() {
           services={SERVICES_DATA}
           activeServiceId={activeServiceDetail?.id}
           activeTool={activeTool}
+          activeLegalPage={activeLegalPage}
           onSelectService={openServicePage}
           onOpenKnowledgePanelTool={openKnowledgePanelTool}
+          onOpenPrivacyPolicy={openPrivacyPolicy}
           onNavigateHome={backToAllServices}
           whatsappNumber={FIXED_WHATSAPP}
         />
@@ -988,6 +1060,7 @@ export default function App() {
         onSelectService={openServicePage}
         onOpenKnowledgePanelTool={openKnowledgePanelTool}
         onNavigateHome={backToAllServices}
+        onOpenPrivacyPolicy={openPrivacyPolicy}
       />
 
       {/* Slide-in Navigation Drawer */}
@@ -997,8 +1070,10 @@ export default function App() {
         services={SERVICES_DATA}
         activeServiceId={activeServiceDetail?.id}
         activeTool={activeTool}
+        activeLegalPage={activeLegalPage}
         onSelectService={openServicePage}
         onOpenKnowledgePanelTool={openKnowledgePanelTool}
+        onOpenPrivacyPolicy={openPrivacyPolicy}
         onNavigateHome={backToAllServices}
         whatsappNumber={FIXED_WHATSAPP}
       />

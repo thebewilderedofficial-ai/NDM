@@ -10,6 +10,7 @@ interface FooterProps {
   onSelectService?: (service: Service) => void;
   onOpenKnowledgePanelTool?: () => void;
   onNavigateHome?: () => void;
+  onOpenPrivacyPolicy?: () => void;
 }
 
 export default function Footer({
@@ -19,6 +20,7 @@ export default function Footer({
   onSelectService,
   onOpenKnowledgePanelTool,
   onNavigateHome,
+  onOpenPrivacyPolicy,
 }: FooterProps) {
   const cleanPhone = whatsappNumber.replace(/[^0-9]/g, "");
   const whatsappUrl = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=Hello%20Notorious%20Digital%20Media%2C%20I%20would%20like%20to%20learn%20more%20about%20your%20services.`;
@@ -144,10 +146,27 @@ export default function Footer({
 
         {/* Bottom Copyright Row */}
         <div className="mt-10 pt-6 border-t border-zinc-200 dark:border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
-          <p>
-            &copy; {new Date().getFullYear()} Notorious Digital Media. All
-            rights reserved.
-          </p>
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
+            <p>
+              &copy; {new Date().getFullYear()} Notorious Digital Media. All
+              rights reserved.
+            </p>
+            {onOpenPrivacyPolicy && (
+              <>
+                <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
+                  &middot;
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenPrivacyPolicy}
+                  id="footer-privacy-policy-link"
+                  className="hover:text-zinc-950 dark:hover:text-white underline-offset-4 hover:underline transition cursor-pointer whitespace-nowrap"
+                >
+                  Privacy Policy &amp; Refund Terms
+                </button>
+              </>
+            )}
+          </div>
           <p>WhatsApp: {whatsappNumber}</p>
         </div>
       </div>
