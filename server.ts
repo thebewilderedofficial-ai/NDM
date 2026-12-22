@@ -1,4 +1,5 @@
 import express from "express";
+import fs from "fs";
 import path from "path";
 import zlib from "zlib";
 import dotenv from "dotenv";
@@ -1342,8 +1343,21 @@ async function setupServer() {
   } else {
     // Production mode
     const distPath = path.join(process.cwd(), "dist");
-    app.use(express.static(distPath));
+    app.use(express.static(distPath, { redirect: false }));
     app.get("*", (req, res) => {
+      const cleanRel = (req.path || "/")
+        .replace(/^\/+/, "")
+        .replace(/\/+$/, "");
+      if (cleanRel) {
+        const directHtml = path.resolve(distPath, `${cleanRel}.html`);
+        if (directHtml.startsWith(distPath + path.sep) && fs.existsSync(directHtml)) {
+          return res.sendFile(directHtml);
+        }
+        const nestedIndex = path.resolve(distPath, cleanRel, "index.html");
+        if (nestedIndex.startsWith(distPath + path.sep) && fs.existsSync(nestedIndex)) {
+          return res.sendFile(nestedIndex);
+        }
+      }
       res.sendFile(path.join(distPath, "index.html"));
     });
     console.log(`Serving static files from ${distPath}`);

@@ -21,6 +21,12 @@ import ServiceUtilityModal from "./components/ServiceUtilityModal";
 import ServiceDetailPage from "./components/ServiceDetailPage";
 import KnowledgePanelCheckerPage from "./components/KnowledgePanelCheckerPage";
 import PrivacyPolicyPage from "./components/PrivacyPolicyPage";
+import {
+  applyRouteSeo,
+  getSeoRouteByKey,
+  getSeoRouteByPath,
+  getServicePath,
+} from "./seo";
 import TypewriterHeadline from "./components/TypewriterHeadline";
 import NavigationDrawer from "./components/NavigationDrawer";
 import HeroTypewriterVisual from "./components/HeroTypewriterVisual";
@@ -142,36 +148,56 @@ export default function App() {
     []
   );
 
-  useEffect(() => {
-    const handleHashRouting = (isInitialLoad = false) => {
-      const rawHash = window.location.hash.replace("#", "").toLowerCase();
+  const safeNavigateUrl = useCallback((nextUrl: string, mode: "push" | "replace" = "push") => {
+    try {
+      if (window.location.pathname + window.location.hash !== nextUrl) {
+        if (mode === "push") {
+          window.history.pushState(null, "", nextUrl);
+        } else {
+          window.history.replaceState(null, "", nextUrl);
+        }
+      }
+    } catch {
+      // Ignore history state restrictions in sandboxed iframes
+    }
+  }, []);
 
-      if (isInitialLoad) {
-        if (rawHash === "privacy-policy" || rawHash === "privacy") {
+  useEffect(() => {
+    const syncRouteFromLocation = () => {
+      // 1. Real clean path routing (primary, Google-indexable URLs)
+      const matchedRoute = getSeoRouteByPath(window.location.pathname);
+      if (matchedRoute && matchedRoute.path !== "/") {
+        if (matchedRoute.key === "legal:privacy-policy") {
           setActiveServiceDetail(null);
           setActiveTool(null);
           setActiveLegalPage("privacy-policy");
           return;
         }
-        // Initial loads and reloads should always open cleanly on the homepage
-        setActiveServiceDetail(null);
-        setActiveTool(null);
-        setActiveLegalPage(null);
-        if (
-          rawHash &&
-          rawHash !== "featured-services" &&
-          rawHash !== "advisory-faq" &&
-          rawHash !== "testimonials-block"
-        ) {
-          window.history.replaceState(null, "", window.location.pathname);
+        if (matchedRoute.key === "tool:knowledge-panel-checker") {
+          setActiveServiceDetail(null);
+          setActiveLegalPage(null);
+          setActiveTool("knowledge-panel-checker");
+          return;
         }
-        return;
+        if (matchedRoute.key.startsWith("service:")) {
+          const serviceId = matchedRoute.key.slice("service:".length);
+          const found = SERVICES_DATA.find((s) => s.id === serviceId);
+          if (found) {
+            setActiveTool(null);
+            setActiveLegalPage(null);
+            setActiveServiceDetail(found);
+            return;
+          }
+        }
       }
 
+      // 2. Backwards compatibility for legacy #hash links
+      const rawHash = window.location.hash.replace("#", "").toLowerCase();
       if (rawHash === "privacy-policy" || rawHash === "privacy") {
         setActiveServiceDetail(null);
         setActiveTool(null);
         setActiveLegalPage("privacy-policy");
+        safeNavigateUrl("/privacy-policy", "replace");
         return;
       }
 
@@ -182,38 +208,42 @@ export default function App() {
         setActiveServiceDetail(null);
         setActiveLegalPage(null);
         setActiveTool("knowledge-panel-checker");
+        safeNavigateUrl("/tools/knowledge-panel-checker", "replace");
         return;
       }
 
-      const hash = rawHash
+      const normalizedHash = rawHash
         .replace("service-", "")
         .replace("services/", "")
         .replace("service/", "");
-      if (hash && hash !== "featured-services" && hash !== "advisory-faq") {
-        const found = SERVICES_DATA.find((s) => s.id.toLowerCase() === hash);
+      const hashAlias = normalizedHash === "verification" ? "meta-verify" : normalizedHash;
+      if (
+        hashAlias &&
+        hashAlias !== "featured-services" &&
+        hashAlias !== "advisory-faq" &&
+        hashAlias !== "testimonials-block" &&
+        hashAlias !== "faq-section"
+      ) {
+        const found = SERVICES_DATA.find((s) => s.id.toLowerCase() === hashAlias);
         if (found) {
           setActiveTool(null);
           setActiveLegalPage(null);
           setActiveServiceDetail(found);
+          safeNavigateUrl(getServicePath(found.id), "replace");
           return;
         }
       }
-      if (
-        !window.location.hash ||
-        window.location.hash === "#" ||
-        window.location.hash === "#featured-services" ||
-        window.location.hash === "#advisory-faq"
-      ) {
-        setActiveServiceDetail(null);
-        setActiveTool(null);
-        setActiveLegalPage(null);
-      }
+
+      // 3. Default to homepage
+      setActiveServiceDetail(null);
+      setActiveTool(null);
+      setActiveLegalPage(null);
     };
 
-    handleHashRouting(true);
+    syncRouteFromLocation();
 
-    const onHashChange = () => handleHashRouting(false);
-    window.addEventListener("hashchange", onHashChange);
+    window.addEventListener("popstate", syncRouteFromLocation);
+    window.addEventListener("hashchange", syncRouteFromLocation);
 
     fetch("/api/settings")
       .then((res) => res.json())
@@ -222,8 +252,23 @@ export default function App() {
       })
       .catch(() => {});
 
-    return () => window.removeEventListener("hashchange", onHashChange);
-  }, []);
+    return () => {
+      window.removeEventListener("popstate", syncRouteFromLocation);
+      window.removeEventListener("hashchange", syncRouteFromLocation);
+    };
+  }, [safeNavigateUrl]);
+
+  useEffect(() => {
+    if (activeLegalPage === "privacy-policy") {
+      applyRouteSeo(getSeoRouteByKey("legal:privacy-policy"));
+    } else if (activeTool === "knowledge-panel-checker") {
+      applyRouteSeo(getSeoRouteByKey("tool:knowledge-panel-checker"));
+    } else if (activeServiceDetail) {
+      applyRouteSeo(getSeoRouteByKey(`service:${activeServiceDetail.id}` as any));
+    } else {
+      applyRouteSeo(getSeoRouteByKey("home"));
+    }
+  }, [activeServiceDetail?.id, activeTool, activeLegalPage]);
 
   const scrollToTopInstant = useCallback(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
@@ -245,7 +290,7 @@ export default function App() {
     setActiveLegalPage(null);
     setActiveServiceDetail(srv);
     setIsToolsMenuOpen(false);
-    window.history.replaceState(null, "", window.location.pathname);
+    safeNavigateUrl(getServicePath(srv.id), "push");
     scrollToTopInstant();
   };
 
@@ -254,7 +299,7 @@ export default function App() {
     setActiveLegalPage(null);
     setActiveTool("knowledge-panel-checker");
     setIsToolsMenuOpen(false);
-    window.history.replaceState(null, "", window.location.pathname);
+    safeNavigateUrl("/tools/knowledge-panel-checker", "push");
     scrollToTopInstant();
   };
 
@@ -263,7 +308,7 @@ export default function App() {
     setActiveTool(null);
     setActiveLegalPage("privacy-policy");
     setIsToolsMenuOpen(false);
-    window.history.replaceState(null, "", `${window.location.pathname}#privacy-policy`);
+    safeNavigateUrl("/privacy-policy", "push");
     scrollToTopInstant();
   };
 
@@ -272,7 +317,7 @@ export default function App() {
     setActiveTool(null);
     setActiveLegalPage(null);
     setIsToolsMenuOpen(false);
-    window.history.replaceState(null, "", window.location.pathname);
+    safeNavigateUrl("/", "push");
     scrollToTopInstant();
   };
 
@@ -780,14 +825,19 @@ export default function App() {
                   {/* Title & Inline Best Selling Ribbon */}
                   <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 mb-2">
                     <h3 className="text-[17px] sm:text-lg font-bold font-display text-zinc-950 dark:text-white tracking-tight">
-                      <button
-                        type="button"
-                        onClick={() => openServicePage(srv)}
+                      <a
+                        href={getServicePath(srv.id)}
+                        onClick={(e) => {
+                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                            e.preventDefault();
+                            openServicePage(srv);
+                          }
+                        }}
                         className="text-left hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer inline-flex items-center gap-1"
                       >
                         <span>{srv.title}</span>
                         <ArrowRight className="w-4 h-4 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-blue-600 dark:text-blue-400 shrink-0" />
-                      </button>
+                      </a>
                     </h3>
 
                     {isBestSeller && (
@@ -839,15 +889,20 @@ export default function App() {
                   </button>
 
                   <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => openServicePage(srv)}
+                    <a
+                      href={getServicePath(srv.id)}
+                      onClick={(e) => {
+                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                          e.preventDefault();
+                          openServicePage(srv);
+                        }
+                      }}
                       className="py-2 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200/80 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-xs transition-colors cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap"
                       id={`view-page-btn-${srv.id}`}
                     >
                       <span>Learn More</span>
                       <ArrowRight className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                    </button>
+                    </a>
 
                     <button
                       type="button"

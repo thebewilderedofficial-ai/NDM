@@ -2,6 +2,7 @@ import React from "react";
 import { ExternalLink, Mail, Globe, ArrowUpRight } from "lucide-react";
 import { SERVICES_DATA } from "../data";
 import { Service } from "../types";
+import { getServicePath } from "../seo";
 
 interface FooterProps {
   whatsappNumber?: string;
@@ -73,28 +74,31 @@ export default function Footer({
               Services
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
-              {SERVICES_DATA.map((srv) =>
-                onSelectService ? (
-                  <button
+              {SERVICES_DATA.map((srv) => {
+                const servicePath = getServicePath(srv.id);
+                return (
+                  <a
                     key={srv.id}
-                    type="button"
-                    onClick={() => onSelectService(srv)}
+                    href={servicePath}
+                    onClick={(e) => {
+                      if (
+                        onSelectService &&
+                        !e.metaKey &&
+                        !e.ctrlKey &&
+                        !e.shiftKey &&
+                        !e.altKey &&
+                        e.button === 0
+                      ) {
+                        e.preventDefault();
+                        onSelectService(srv);
+                      }
+                    }}
                     className="text-left text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition truncate cursor-pointer"
                   >
                     {srv.title}
-                  </button>
-                ) : (
-                  <a
-                    key={srv.id}
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition truncate"
-                  >
-                    {srv.title}
                   </a>
-                )
-              )}
+                );
+              })}
             </div>
           </div>
 
@@ -106,14 +110,25 @@ export default function Footer({
             <ul className="space-y-2.5 text-sm">
               {onOpenKnowledgePanelTool && (
                 <li>
-                  <button
-                    type="button"
-                    onClick={onOpenKnowledgePanelTool}
+                  <a
+                    href="/tools/knowledge-panel-checker"
+                    onClick={(e) => {
+                      if (
+                        !e.metaKey &&
+                        !e.ctrlKey &&
+                        !e.shiftKey &&
+                        !e.altKey &&
+                        e.button === 0
+                      ) {
+                        e.preventDefault();
+                        onOpenKnowledgePanelTool();
+                      }
+                    }}
                     className="inline-flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition text-left cursor-pointer"
                   >
                     <span>Google Knowledge Panel Checker</span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-                  </button>
+                  </a>
                 </li>
               )}
               <li>
@@ -156,14 +171,25 @@ export default function Footer({
                 <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
                   &middot;
                 </span>
-                <button
-                  type="button"
-                  onClick={onOpenPrivacyPolicy}
+                <a
+                  href="/privacy-policy"
+                  onClick={(e) => {
+                    if (
+                      !e.metaKey &&
+                      !e.ctrlKey &&
+                      !e.shiftKey &&
+                      !e.altKey &&
+                      e.button === 0
+                    ) {
+                      e.preventDefault();
+                      onOpenPrivacyPolicy();
+                    }
+                  }}
                   id="footer-privacy-policy-link"
                   className="hover:text-zinc-950 dark:hover:text-white underline-offset-4 hover:underline transition cursor-pointer whitespace-nowrap"
                 >
                   Privacy Policy &amp; Refund Terms
-                </button>
+                </a>
               </>
             )}
           </div>
