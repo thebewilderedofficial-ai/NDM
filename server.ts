@@ -1332,6 +1332,19 @@ async function setupServer() {
   if (process.env.NODE_ENV !== "production") {
     // Development mode
     const vite = await createViteServer({
+      plugins: [
+        {
+          name: "disable-vite-ws-when-hmr-off",
+          transform(code, id) {
+            if (id.includes("vite/dist/client/client.mjs")) {
+              return code.replace(
+                "transport.connect(createHMRHandler(handleMessage));",
+                "/* HMR disabled: skip WebSocket connect */"
+              );
+            }
+          },
+        },
+      ],
       server: {
         middlewareMode: true,
         hmr: false,

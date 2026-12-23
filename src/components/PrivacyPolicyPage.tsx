@@ -18,6 +18,7 @@ interface PrivacyPolicyPageProps {
   onBackToHome: () => void;
   onSelectService: (service: Service) => void;
   onOpenKnowledgePanelTool: () => void;
+  onOpenAboutUs?: () => void;
   whatsappNumber: string;
   agencyEmail?: string;
   onOpenMenu?: () => void;
@@ -38,6 +39,7 @@ export default function PrivacyPolicyPage({
   onBackToHome,
   onSelectService,
   onOpenKnowledgePanelTool,
+  onOpenAboutUs,
   whatsappNumber,
   agencyEmail = "notoriousdigitalmedia@gmail.com",
   onOpenMenu,
@@ -482,6 +484,7 @@ export default function PrivacyPolicyPage({
         agencyEmail={agencyEmail}
         onSelectService={onSelectService}
         onOpenKnowledgePanelTool={onOpenKnowledgePanelTool}
+        onOpenAboutUs={onOpenAboutUs}
         onNavigateHome={onBackToHome}
         onOpenPrivacyPolicy={() => {
           window.scrollTo({ top: 0, behavior: "smooth" });

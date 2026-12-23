@@ -20,6 +20,7 @@ import ServiceModal from "./components/ServiceModal";
 import ServiceUtilityModal from "./components/ServiceUtilityModal";
 import ServiceDetailPage from "./components/ServiceDetailPage";
 import KnowledgePanelCheckerPage from "./components/KnowledgePanelCheckerPage";
+import AboutUsPage from "./components/AboutUsPage";
 import PrivacyPolicyPage from "./components/PrivacyPolicyPage";
 import {
   applyRouteSeo,
@@ -93,6 +94,7 @@ export default function App() {
   const [utilityModalService, setUtilityModalService] = useState<Service | null>(null);
   const [activeServiceDetail, setActiveServiceDetail] = useState<Service | null>(null);
   const [activeTool, setActiveTool] = useState<"knowledge-panel-checker" | null>(null);
+  const [activeCompanyPage, setActiveCompanyPage] = useState<"about" | null>(null);
   const [activeLegalPage, setActiveLegalPage] = useState<"privacy-policy" | null>(null);
   const [isToolsMenuOpen, setIsToolsMenuOpen] = useState(false);
   const toolsMenuRef = useRef<HTMLDivElement>(null);
@@ -167,14 +169,23 @@ export default function App() {
       // 1. Real clean path routing (primary, Google-indexable URLs)
       const matchedRoute = getSeoRouteByPath(window.location.pathname);
       if (matchedRoute && matchedRoute.path !== "/") {
+        if (matchedRoute.key === "page:about") {
+          setActiveServiceDetail(null);
+          setActiveTool(null);
+          setActiveLegalPage(null);
+          setActiveCompanyPage("about");
+          return;
+        }
         if (matchedRoute.key === "legal:privacy-policy") {
           setActiveServiceDetail(null);
           setActiveTool(null);
+          setActiveCompanyPage(null);
           setActiveLegalPage("privacy-policy");
           return;
         }
         if (matchedRoute.key === "tool:knowledge-panel-checker") {
           setActiveServiceDetail(null);
+          setActiveCompanyPage(null);
           setActiveLegalPage(null);
           setActiveTool("knowledge-panel-checker");
           return;
@@ -184,6 +195,7 @@ export default function App() {
           const found = SERVICES_DATA.find((s) => s.id === serviceId);
           if (found) {
             setActiveTool(null);
+            setActiveCompanyPage(null);
             setActiveLegalPage(null);
             setActiveServiceDetail(found);
             return;
@@ -193,9 +205,19 @@ export default function App() {
 
       // 2. Backwards compatibility for legacy #hash links
       const rawHash = window.location.hash.replace("#", "").toLowerCase();
+      if (rawHash === "about" || rawHash === "about-us") {
+        setActiveServiceDetail(null);
+        setActiveTool(null);
+        setActiveLegalPage(null);
+        setActiveCompanyPage("about");
+        safeNavigateUrl("/about", "replace");
+        return;
+      }
+
       if (rawHash === "privacy-policy" || rawHash === "privacy") {
         setActiveServiceDetail(null);
         setActiveTool(null);
+        setActiveCompanyPage(null);
         setActiveLegalPage("privacy-policy");
         safeNavigateUrl("/privacy-policy", "replace");
         return;
@@ -206,6 +228,7 @@ export default function App() {
         rawHash === "knowledge-panel-checker"
       ) {
         setActiveServiceDetail(null);
+        setActiveCompanyPage(null);
         setActiveLegalPage(null);
         setActiveTool("knowledge-panel-checker");
         safeNavigateUrl("/tools/knowledge-panel-checker", "replace");
@@ -227,6 +250,7 @@ export default function App() {
         const found = SERVICES_DATA.find((s) => s.id.toLowerCase() === hashAlias);
         if (found) {
           setActiveTool(null);
+          setActiveCompanyPage(null);
           setActiveLegalPage(null);
           setActiveServiceDetail(found);
           safeNavigateUrl(getServicePath(found.id), "replace");
@@ -237,6 +261,7 @@ export default function App() {
       // 3. Default to homepage
       setActiveServiceDetail(null);
       setActiveTool(null);
+      setActiveCompanyPage(null);
       setActiveLegalPage(null);
     };
 
@@ -259,7 +284,9 @@ export default function App() {
   }, [safeNavigateUrl]);
 
   useEffect(() => {
-    if (activeLegalPage === "privacy-policy") {
+    if (activeCompanyPage === "about") {
+      applyRouteSeo(getSeoRouteByKey("page:about"));
+    } else if (activeLegalPage === "privacy-policy") {
       applyRouteSeo(getSeoRouteByKey("legal:privacy-policy"));
     } else if (activeTool === "knowledge-panel-checker") {
       applyRouteSeo(getSeoRouteByKey("tool:knowledge-panel-checker"));
@@ -268,7 +295,7 @@ export default function App() {
     } else {
       applyRouteSeo(getSeoRouteByKey("home"));
     }
-  }, [activeServiceDetail?.id, activeTool, activeLegalPage]);
+  }, [activeServiceDetail?.id, activeTool, activeCompanyPage, activeLegalPage]);
 
   const scrollToTopInstant = useCallback(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
@@ -283,10 +310,11 @@ export default function App() {
       return;
     }
     scrollToTopInstant();
-  }, [activeServiceDetail?.id, activeTool, activeLegalPage, scrollToTopInstant]);
+  }, [activeServiceDetail?.id, activeTool, activeCompanyPage, activeLegalPage, scrollToTopInstant]);
 
   const openServicePage = (srv: Service) => {
     setActiveTool(null);
+    setActiveCompanyPage(null);
     setActiveLegalPage(null);
     setActiveServiceDetail(srv);
     setIsToolsMenuOpen(false);
@@ -296,6 +324,7 @@ export default function App() {
 
   const openKnowledgePanelTool = () => {
     setActiveServiceDetail(null);
+    setActiveCompanyPage(null);
     setActiveLegalPage(null);
     setActiveTool("knowledge-panel-checker");
     setIsToolsMenuOpen(false);
@@ -303,9 +332,20 @@ export default function App() {
     scrollToTopInstant();
   };
 
+  const openAboutUs = () => {
+    setActiveServiceDetail(null);
+    setActiveTool(null);
+    setActiveLegalPage(null);
+    setActiveCompanyPage("about");
+    setIsToolsMenuOpen(false);
+    safeNavigateUrl("/about", "push");
+    scrollToTopInstant();
+  };
+
   const openPrivacyPolicy = () => {
     setActiveServiceDetail(null);
     setActiveTool(null);
+    setActiveCompanyPage(null);
     setActiveLegalPage("privacy-policy");
     setIsToolsMenuOpen(false);
     safeNavigateUrl("/privacy-policy", "push");
@@ -315,6 +355,7 @@ export default function App() {
   const backToAllServices = () => {
     setActiveServiceDetail(null);
     setActiveTool(null);
+    setActiveCompanyPage(null);
     setActiveLegalPage(null);
     setIsToolsMenuOpen(false);
     safeNavigateUrl("/", "push");
@@ -371,13 +412,14 @@ export default function App() {
     "Hi Notorious Digital Media, I'd like to discuss a project for my brand."
   )}`;
 
-  if (activeLegalPage === "privacy-policy") {
+  if (activeCompanyPage === "about") {
     return (
       <>
-        <PrivacyPolicyPage
+        <AboutUsPage
           onBackToHome={backToAllServices}
           onSelectService={openServicePage}
           onOpenKnowledgePanelTool={openKnowledgePanelTool}
+          onOpenPrivacyPolicy={openPrivacyPolicy}
           whatsappNumber={FIXED_WHATSAPP}
           agencyEmail={FIXED_EMAIL}
           onOpenMenu={() => setIsNavDrawerOpen(true)}
@@ -388,9 +430,49 @@ export default function App() {
           onClose={() => setIsNavDrawerOpen(false)}
           services={SERVICES_DATA}
           activeTool={activeTool}
+          activeCompanyPage={activeCompanyPage}
           activeLegalPage={activeLegalPage}
           onSelectService={openServicePage}
           onOpenKnowledgePanelTool={openKnowledgePanelTool}
+          onOpenAboutUs={openAboutUs}
+          onOpenPrivacyPolicy={openPrivacyPolicy}
+          onNavigateHome={backToAllServices}
+          whatsappNumber={FIXED_WHATSAPP}
+        />
+
+        {showWelcomeScreen && (
+          <RocketWelcomeScreen
+            onComplete={handleWelcomeComplete}
+            durationSeconds={3.0}
+          />
+        )}
+      </>
+    );
+  }
+
+  if (activeLegalPage === "privacy-policy") {
+    return (
+      <>
+        <PrivacyPolicyPage
+          onBackToHome={backToAllServices}
+          onSelectService={openServicePage}
+          onOpenKnowledgePanelTool={openKnowledgePanelTool}
+          onOpenAboutUs={openAboutUs}
+          whatsappNumber={FIXED_WHATSAPP}
+          agencyEmail={FIXED_EMAIL}
+          onOpenMenu={() => setIsNavDrawerOpen(true)}
+        />
+
+        <NavigationDrawer
+          isOpen={isNavDrawerOpen}
+          onClose={() => setIsNavDrawerOpen(false)}
+          services={SERVICES_DATA}
+          activeTool={activeTool}
+          activeCompanyPage={activeCompanyPage}
+          activeLegalPage={activeLegalPage}
+          onSelectService={openServicePage}
+          onOpenKnowledgePanelTool={openKnowledgePanelTool}
+          onOpenAboutUs={openAboutUs}
           onOpenPrivacyPolicy={openPrivacyPolicy}
           onNavigateHome={backToAllServices}
           whatsappNumber={FIXED_WHATSAPP}
@@ -415,6 +497,7 @@ export default function App() {
           onBackToHome={backToAllServices}
           onSelectService={openServicePage}
           onOpenQuoteForWikipedia={() => setSelectedService(wikiService)}
+          onOpenAboutUs={openAboutUs}
           onOpenPrivacyPolicy={openPrivacyPolicy}
           whatsappNumber={FIXED_WHATSAPP}
           onOpenMenu={() => setIsNavDrawerOpen(true)}
@@ -435,9 +518,11 @@ export default function App() {
           onClose={() => setIsNavDrawerOpen(false)}
           services={SERVICES_DATA}
           activeTool={activeTool}
+          activeCompanyPage={activeCompanyPage}
           activeLegalPage={activeLegalPage}
           onSelectService={openServicePage}
           onOpenKnowledgePanelTool={openKnowledgePanelTool}
+          onOpenAboutUs={openAboutUs}
           onOpenPrivacyPolicy={openPrivacyPolicy}
           onNavigateHome={backToAllServices}
           whatsappNumber={FIXED_WHATSAPP}
@@ -461,6 +546,7 @@ export default function App() {
           allServices={SERVICES_DATA}
           onSelectService={openServicePage}
           onOpenKnowledgePanelTool={openKnowledgePanelTool}
+          onOpenAboutUs={openAboutUs}
           onOpenPrivacyPolicy={openPrivacyPolicy}
           onBackToHome={backToAllServices}
           onOpenBriefModal={(srv) => setSelectedService(srv)}
@@ -484,9 +570,11 @@ export default function App() {
           services={SERVICES_DATA}
           activeServiceId={activeServiceDetail?.id}
           activeTool={activeTool}
+          activeCompanyPage={activeCompanyPage}
           activeLegalPage={activeLegalPage}
           onSelectService={openServicePage}
           onOpenKnowledgePanelTool={openKnowledgePanelTool}
+          onOpenAboutUs={openAboutUs}
           onOpenPrivacyPolicy={openPrivacyPolicy}
           onNavigateHome={backToAllServices}
           whatsappNumber={FIXED_WHATSAPP}
@@ -624,10 +712,17 @@ export default function App() {
             </div>
 
             <a
-              href="#testimonials-block"
+              href="/about"
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                  e.preventDefault();
+                  openAboutUs();
+                }
+              }}
               className="hover:text-zinc-950 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
+              id="header-about-us-link"
             >
-              Clients
+              About
             </a>
             <a
               href="#advisory-faq"
@@ -1114,6 +1209,7 @@ export default function App() {
         agencyEmail={FIXED_EMAIL}
         onSelectService={openServicePage}
         onOpenKnowledgePanelTool={openKnowledgePanelTool}
+        onOpenAboutUs={openAboutUs}
         onNavigateHome={backToAllServices}
         onOpenPrivacyPolicy={openPrivacyPolicy}
       />
@@ -1125,9 +1221,11 @@ export default function App() {
         services={SERVICES_DATA}
         activeServiceId={activeServiceDetail?.id}
         activeTool={activeTool}
+        activeCompanyPage={activeCompanyPage}
         activeLegalPage={activeLegalPage}
         onSelectService={openServicePage}
         onOpenKnowledgePanelTool={openKnowledgePanelTool}
+        onOpenAboutUs={openAboutUs}
         onOpenPrivacyPolicy={openPrivacyPolicy}
         onNavigateHome={backToAllServices}
         whatsappNumber={FIXED_WHATSAPP}

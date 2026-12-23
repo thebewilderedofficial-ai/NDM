@@ -34,6 +34,7 @@ interface ServiceDetailPageProps {
   allServices: Service[];
   onSelectService: (service: Service) => void;
   onOpenKnowledgePanelTool?: () => void;
+  onOpenAboutUs?: () => void;
   onOpenPrivacyPolicy?: () => void;
   onBackToHome: () => void;
   onOpenBriefModal: (service: Service) => void;
@@ -55,6 +56,7 @@ export default function ServiceDetailPage({
   allServices,
   onSelectService,
   onOpenKnowledgePanelTool,
+  onOpenAboutUs,
   onOpenPrivacyPolicy,
   onBackToHome,
   onOpenBriefModal,
@@ -632,6 +634,7 @@ export default function ServiceDetailPage({
         whatsappNumber={whatsappNumber}
         onSelectService={onSelectService}
         onOpenKnowledgePanelTool={onOpenKnowledgePanelTool}
+        onOpenAboutUs={onOpenAboutUs}
         onNavigateHome={onBackToHome}
         onOpenPrivacyPolicy={onOpenPrivacyPolicy}
       />

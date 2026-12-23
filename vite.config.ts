@@ -19,12 +19,12 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function buildFallbackRootHtml(route: SeoRouteMeta): string {
+function buildFallbackNoScriptHtml(route: SeoRouteMeta): string {
   const navLinks = SEO_ROUTES.map(
     (r) => `<li><a href="${r.path}">${escapeHtml(r.breadcrumbName)}</a></li>`
   ).join('');
 
-  return `<main style="max-width:720px;margin:0 auto;padding:48px 24px;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;"><h1>${escapeHtml(route.heading)}</h1><p>${escapeHtml(route.description)}</p><nav aria-label="Site directory"><ul>${navLinks}</ul></nav></main>`;
+  return `<noscript><main style="max-width:720px;margin:0 auto;padding:48px 24px;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;"><h1>${escapeHtml(route.heading)}</h1><p>${escapeHtml(route.description)}</p><nav aria-label="Site directory"><ul>${navLinks}</ul></nav></main></noscript>`;
 }
 
 function injectRouteSeoIntoHtml(baseHtml: string, route: SeoRouteMeta): string {
@@ -81,10 +81,10 @@ function injectRouteSeoIntoHtml(baseHtml: string, route: SeoRouteMeta): string {
     .join('\n');
   html = html.replace('</head>', `${jsonLdScripts}\n  </head>`);
 
-  // Provide clean semantic HTML inside #root before client hydration so non-JS crawlers see unique page content & internal links
+  // Provide clean semantic HTML inside <noscript> so JS-enabled visitors never see a flash of raw HTML lines on load
   html = html.replace(
     '<div id="root"></div>',
-    `<div id="root">${buildFallbackRootHtml(route)}</div>`
+    `<div id="root"></div>\n    ${buildFallbackNoScriptHtml(route)}`
   );
 
   return html;
@@ -101,12 +101,12 @@ function seoStaticRoutesPlugin(): Plugin {
 
       const baseHtml = fs.readFileSync(indexPath, 'utf-8');
 
-      // Inject semantic fallback nav links into homepage #root so raw HTML contains real internal links to every page
+      // Inject semantic fallback nav links inside <noscript> so JS-enabled visitors never see a flash of raw HTML lines on load
       const homeRoute = SEO_ROUTES.find((r) => r.path === '/');
       if (homeRoute) {
         const enrichedHome = baseHtml.replace(
           '<div id="root"></div>',
-          `<div id="root">${buildFallbackRootHtml(homeRoute)}</div>`
+          `<div id="root"></div>\n    ${buildFallbackNoScriptHtml(homeRoute)}`
         );
         fs.writeFileSync(indexPath, enrichedHome, 'utf-8');
       }

@@ -10,6 +10,7 @@ interface FooterProps {
   className?: string;
   onSelectService?: (service: Service) => void;
   onOpenKnowledgePanelTool?: () => void;
+  onOpenAboutUs?: () => void;
   onNavigateHome?: () => void;
   onOpenPrivacyPolicy?: () => void;
 }
@@ -20,6 +21,7 @@ export default function Footer({
   className = "",
   onSelectService,
   onOpenKnowledgePanelTool,
+  onOpenAboutUs,
   onNavigateHome,
   onOpenPrivacyPolicy,
 }: FooterProps) {
@@ -108,6 +110,29 @@ export default function Footer({
               Tools &amp; Contact
             </h4>
             <ul className="space-y-2.5 text-sm">
+              {onOpenAboutUs && (
+                <li>
+                  <a
+                    href="/about"
+                    onClick={(e) => {
+                      if (
+                        !e.metaKey &&
+                        !e.ctrlKey &&
+                        !e.shiftKey &&
+                        !e.altKey &&
+                        e.button === 0
+                      ) {
+                        e.preventDefault();
+                        onOpenAboutUs();
+                      }
+                    }}
+                    id="footer-about-us-link"
+                    className="inline-flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition text-left cursor-pointer"
+                  >
+                    <span>About Us</span>
+                  </a>
+                </li>
+              )}
               {onOpenKnowledgePanelTool && (
                 <li>
                   <a
@@ -133,7 +158,7 @@ export default function Footer({
               )}
               <li>
                 <a
-                  href="https://www.notoriousdigitalmedia.com"
+                  href="https://notoriousdigitalmedia.com"
                   target="_blank"
                   rel="noreferrer"
                   id="footer-website-badge"

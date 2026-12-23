@@ -66,6 +66,7 @@ interface KnowledgePanelCheckerPageProps {
   onBackToHome: () => void;
   onSelectService: (service: Service) => void;
   onOpenQuoteForWikipedia: () => void;
+  onOpenAboutUs?: () => void;
   onOpenPrivacyPolicy?: () => void;
   whatsappNumber: string;
   onOpenMenu?: () => void;
@@ -157,6 +158,7 @@ export default function KnowledgePanelCheckerPage({
   onBackToHome,
   onSelectService,
   onOpenQuoteForWikipedia,
+  onOpenAboutUs,
   onOpenPrivacyPolicy,
   whatsappNumber,
   onOpenMenu,
@@ -1070,6 +1072,7 @@ export default function KnowledgePanelCheckerPage({
       <Footer
         whatsappNumber={whatsappNumber}
         onSelectService={onSelectService}
+        onOpenAboutUs={onOpenAboutUs}
         onNavigateHome={onBackToHome}
         onOpenPrivacyPolicy={onOpenPrivacyPolicy}
       />
