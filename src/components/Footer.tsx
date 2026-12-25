@@ -58,14 +58,38 @@ export default function Footer({
               verification, and custom websites.
             </p>
 
-            <div className="pt-1">
+            <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
               <a
                 href={`mailto:${agencyEmail}`}
                 id="footer-email-badge"
                 className="inline-flex items-center gap-2 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition"
               >
-                <Mail className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                <Mail className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                 <span>{agencyEmail}</span>
+              </a>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+              <a
+                href="https://www.instagram.com/thenotoriousdigital/"
+                target="_blank"
+                rel="me noopener noreferrer"
+                id="footer-instagram-link"
+                className="hover:text-zinc-950 dark:hover:text-white transition underline-offset-4 hover:underline"
+              >
+                Instagram (@thenotoriousdigital)
+              </a>
+              <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
+                &middot;
+              </span>
+              <a
+                href="https://www.facebook.com/notoriousdigitalmedia/"
+                target="_blank"
+                rel="me noopener noreferrer"
+                id="footer-facebook-link"
+                className="hover:text-zinc-950 dark:hover:text-white transition underline-offset-4 hover:underline"
+              >
+                Facebook
               </a>
             </div>
           </div>

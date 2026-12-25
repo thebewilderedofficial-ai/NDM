@@ -3,7 +3,15 @@ export const SITE_NAME = "Notorious Digital Media";
 export const OG_IMAGE_URL = `${SITE_ORIGIN}/og-image.jpg`;
 export const OG_IMAGE_WIDTH = 1376;
 export const OG_IMAGE_HEIGHT = 768;
-export const SITEMAP_LASTMOD = "2026-12-23";
+export const SITEMAP_LASTMOD = "2026-12-25";
+export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
+export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
+export const FOUNDER_NAME = "Adnan Javid Khan";
+export const FOUNDING_YEAR = "2017";
+export const SOCIAL_PROFILES = [
+  "https://www.instagram.com/thenotoriousdigital/",
+  "https://www.facebook.com/notoriousdigitalmedia/",
+] as const;
 
 export type SeoPageKey =
   | "home"
@@ -254,6 +262,62 @@ export function buildRouteJsonLd(route: SeoRouteMeta): Record<string, unknown>[]
     ],
   };
 
+  const orgEntity: Record<string, unknown> = {
+    "@type": "ProfessionalService",
+    "@id": ORGANIZATION_ID,
+    name: SITE_NAME,
+    legalName: SITE_NAME,
+    alternateName: "Notorious Agency",
+    url: `${SITE_ORIGIN}/`,
+    logo: {
+      "@type": "ImageObject",
+      url: `${SITE_ORIGIN}/favicon-512x512.png`,
+      width: 512,
+      height: 512,
+    },
+    image: {
+      "@type": "ImageObject",
+      url: OG_IMAGE_URL,
+      width: OG_IMAGE_WIDTH,
+      height: OG_IMAGE_HEIGHT,
+    },
+    foundingDate: FOUNDING_YEAR,
+    founder: {
+      "@type": "Person",
+      name: FOUNDER_NAME,
+      jobTitle: "Founder & CEO",
+      worksFor: { "@id": ORGANIZATION_ID },
+    },
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Baramulla",
+      addressRegion: "Jammu and Kashmir",
+      addressCountry: "IN",
+    },
+    email: "notoriousdigitalmedia@gmail.com",
+    telephone: "+919103908189",
+    areaServed: "Global",
+    sameAs: [...SOCIAL_PROFILES],
+    description:
+      "Notorious Digital Media helps founders, public figures, and companies build lasting online credibility through Wikipedia publishing, Instagram recovery, username claims, verification guidance, press placements, and custom websites.",
+    knowsAbout: [
+      "Wikipedia Page Creation and Maintenance",
+      "Google Knowledge Panel Optimization",
+      "Instagram Account Recovery",
+      "Inactive Username Claims",
+      "Social Media Verification",
+      "Public Relations and Media Coverage",
+      "Custom Web Design and Development",
+    ],
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: "notoriousdigitalmedia@gmail.com",
+      telephone: "+919103908189",
+      availableLanguage: ["English"],
+    },
+  };
+
   if (route.schemaType === "Service") {
     return [
       {
@@ -264,10 +328,12 @@ export function buildRouteJsonLd(route: SeoRouteMeta): Record<string, unknown>[]
         url,
         areaServed: "Global",
         provider: {
-          "@type": "ProfessionalService",
-          name: SITE_NAME,
-          url: `${SITE_ORIGIN}/`,
+          "@id": ORGANIZATION_ID,
         },
+      },
+      {
+        "@context": "https://schema.org",
+        ...orgEntity,
       },
       breadcrumb,
     ];
@@ -289,10 +355,12 @@ export function buildRouteJsonLd(route: SeoRouteMeta): Record<string, unknown>[]
           priceCurrency: "USD",
         },
         provider: {
-          "@type": "Organization",
-          name: SITE_NAME,
-          url: `${SITE_ORIGIN}/`,
+          "@id": ORGANIZATION_ID,
         },
+      },
+      {
+        "@context": "https://schema.org",
+        ...orgEntity,
       },
       breadcrumb,
     ];
@@ -308,37 +376,12 @@ export function buildRouteJsonLd(route: SeoRouteMeta): Record<string, unknown>[]
         url,
         isPartOf: {
           "@type": "WebSite",
+          "@id": WEBSITE_ID,
           name: SITE_NAME,
           url: `${SITE_ORIGIN}/`,
+          publisher: { "@id": ORGANIZATION_ID },
         },
-        mainEntity: {
-          "@type": "ProfessionalService",
-          name: SITE_NAME,
-          url: `${SITE_ORIGIN}/`,
-          logo: `${SITE_ORIGIN}/favicon-512x512.png`,
-          image: OG_IMAGE_URL,
-          email: "notoriousdigitalmedia@gmail.com",
-          telephone: "+919103908189",
-          areaServed: "Global",
-          description:
-            "Notorious Digital Media helps founders, public figures, and companies build lasting online credibility through Wikipedia publishing, Instagram recovery, username claims, verification guidance, press placements, and custom websites.",
-          knowsAbout: [
-            "Wikipedia Page Creation and Maintenance",
-            "Google Knowledge Panel Optimization",
-            "Instagram Account Recovery",
-            "Inactive Username Claims",
-            "Social Media Verification",
-            "Public Relations and Media Coverage",
-            "Custom Web Design and Development",
-          ],
-          contactPoint: {
-            "@type": "ContactPoint",
-            contactType: "customer support",
-            email: "notoriousdigitalmedia@gmail.com",
-            telephone: "+919103908189",
-            availableLanguage: ["English"],
-          },
-        },
+        mainEntity: orgEntity,
       },
       breadcrumb,
     ];
@@ -353,9 +396,16 @@ export function buildRouteJsonLd(route: SeoRouteMeta): Record<string, unknown>[]
       url,
       isPartOf: {
         "@type": "WebSite",
+        "@id": WEBSITE_ID,
         name: SITE_NAME,
         url: `${SITE_ORIGIN}/`,
+        publisher: { "@id": ORGANIZATION_ID },
       },
+      about: { "@id": ORGANIZATION_ID },
+    },
+    {
+      "@context": "https://schema.org",
+      ...orgEntity,
     },
     breadcrumb,
   ];

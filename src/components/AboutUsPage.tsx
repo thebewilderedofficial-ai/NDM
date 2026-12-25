@@ -220,15 +220,15 @@ export default function AboutUsPage({
               </div>
 
               <div className="mt-8 pt-6 border-t border-zinc-200/80 dark:border-zinc-800/80 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
-                <span>Global remote team</span>
+                <span>Founded in 2017 by Adnan Javid Khan</span>
                 <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
                   &middot;
                 </span>
-                <span>Wikipedia, PR &amp; Web</span>
+                <span>Baramulla, Jammu &amp; Kashmir, India</span>
                 <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
                   &middot;
                 </span>
-                <span>Direct team communication</span>
+                <span>Serving clients globally</span>
               </div>
             </div>
 

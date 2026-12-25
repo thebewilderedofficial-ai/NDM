@@ -71,15 +71,61 @@
     {
       "@context": "https://schema.org",
       "@type": "ProfessionalService",
+      "@id": "https://notoriousdigitalmedia.com/#organization",
       "name": "Notorious Digital Media",
       "legalName": "Notorious Digital Media",
       "alternateName": "Notorious Agency",
       "url": "https://notoriousdigitalmedia.com/",
-      "logo": "https://notoriousdigitalmedia.com/favicon-512x512.png",
-      "image": "https://notoriousdigitalmedia.com/favicon-512x512.png",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://notoriousdigitalmedia.com/favicon-512x512.png",
+        "width": 512,
+        "height": 512
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://notoriousdigitalmedia.com/og-image.jpg",
+        "width": 1376,
+        "height": 768
+      },
       "description": "Notorious Digital Media helps founders, public figures, and companies build lasting online credibility through Wikipedia publishing, Instagram recovery, username claims, verification guidance, press placements, and custom websites.",
+      "foundingDate": "2017",
+      "founder": {
+        "@type": "Person",
+        "name": "Adnan Javid Khan",
+        "jobTitle": "Founder & CEO",
+        "worksFor": {
+          "@id": "https://notoriousdigitalmedia.com/#organization"
+        }
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Baramulla",
+        "addressRegion": "Jammu and Kashmir",
+        "addressCountry": "IN"
+      },
       "telephone": "+919103908189",
       "email": "notoriousdigitalmedia@gmail.com",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "email": "notoriousdigitalmedia@gmail.com",
+        "telephone": "+919103908189",
+        "availableLanguage": ["English"]
+      },
+      "sameAs": [
+        "https://www.instagram.com/thenotoriousdigital/",
+        "https://www.facebook.com/notoriousdigitalmedia/"
+      ],
+      "knowsAbout": [
+        "Wikipedia Page Creation and Maintenance",
+        "Google Knowledge Panel Optimization",
+        "Instagram Account Recovery",
+        "Inactive Username Claims",
+        "Social Media Verification",
+        "Public Relations and Media Coverage",
+        "Custom Web Design and Development"
+      ],
       "priceRange": "$$$$",
       "currenciesAccepted": "USD, EUR, GBP, INR",
       "paymentAccepted": "Wire Transfer, Crypto, Card, Escrow",
@@ -147,8 +193,12 @@
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
+      "@id": "https://notoriousdigitalmedia.com/#website",
       "name": "Notorious Digital Media",
-      "url": "https://notoriousdigitalmedia.com/"
+      "url": "https://notoriousdigitalmedia.com/",
+      "publisher": {
+        "@id": "https://notoriousdigitalmedia.com/#organization"
+      }
     }
     </script>
 
